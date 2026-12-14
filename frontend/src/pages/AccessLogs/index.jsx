@@ -70,7 +70,10 @@ const AccessLogs = () => {
         const data = await getAccessLogs(filters);
         if (active) setLogs(data);
       } catch (requestError) {
-        if (active) setError(requestError.message);
+        if (active) {
+          setLogs([]);
+          setError(requestError.message);
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -175,10 +178,12 @@ const AccessLogs = () => {
         <StatCard title="Yetkisiz Deneme" value={stats.unauthorized} tone="rose" icon={<Icon name="bell" />} />
       </div>
 
-      <FilterPanel values={[filters.doorName, filters.status, filters.method, filters.startDate, filters.endDate]}>
+      <FilterPanel
+        search={filters.search} results={loading || error ? null : logs.length} onReset={clearFilters}
+        values={[filters.doorName, filters.status, filters.method, filters.startDate, filters.endDate]}>
         <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
           <div className="grid grid-cols-1 gap-3 xl:grid-cols-12 xl:items-end sm:grid-cols-2">
-            <div className="xl:col-span-4">
+            <div className="xl:col-span-6">
               <SearchInput
                 value={filters.search}
                 onChange={(value) => updateFilter('search', value)}
@@ -193,11 +198,6 @@ const AccessLogs = () => {
             </div>
             <div className="xl:col-span-2">
               <FilterSelect label="Yöntem" value={filters.method} onChange={(value) => updateFilter('method', value)} options={methodOptions} />
-            </div>
-            <div className="xl:col-span-2">
-              <ActionButton className="w-full" onClick={clearFilters} icon={<Icon name="x" />}>
-                Temizle
-              </ActionButton>
             </div>
           </div>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:max-w-xl">

@@ -131,7 +131,15 @@ const Alarms = () => {
         <StatCard title="Çözülen" value={stats.solved} tone="emerald" icon={<Icon name="check" />} />
       </div>
 
-      <FilterPanel values={[priorityFilter, statusFilter, doorFilter]}>
+      <FilterPanel
+        search={search} results={filteredAlarms.length}
+        onReset={() => {
+          setSearch('');
+          setPriorityFilter('all');
+          setStatusFilter('all');
+          setDoorFilter('all');
+        }}
+        values={[priorityFilter, statusFilter, doorFilter]}>
         <div className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm lg:flex-row lg:items-end">
           <div className="flex-1">
             <SearchInput

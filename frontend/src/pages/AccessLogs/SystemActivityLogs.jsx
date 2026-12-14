@@ -78,7 +78,10 @@ const SystemActivityLogs = ({ onTabChange }) => {
         const data = await getActivityLogs(filters);
         if (active) setLogs(data);
       } catch (requestError) {
-        if (active) setError(requestError.message);
+        if (active) {
+          setLogs([]);
+          setError(requestError.message);
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -165,10 +168,12 @@ const SystemActivityLogs = ({ onTabChange }) => {
         <StatCard title="Giriş Denemesi" value={stats.login} tone="blue" icon={<Icon name="lock" />} />
       </div>
 
-      <FilterPanel values={[filters.category, filters.status, filters.startDate, filters.endDate]}>
+      <FilterPanel
+        search={filters.search} results={loading || error ? null : logs.length} onReset={clearFilters}
+        values={[filters.category, filters.status, filters.startDate, filters.endDate]}>
         <div className="rounded-lg border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="grid grid-cols-1 gap-3 xl:grid-cols-12 xl:items-end sm:grid-cols-2">
-            <div className="xl:col-span-4">
+            <div className="xl:col-span-6">
               <SearchInput
                 id="activity-search"
                 value={filters.search}
@@ -184,18 +189,13 @@ const SystemActivityLogs = ({ onTabChange }) => {
                 options={categoryOptions}
               />
             </div>
-            <div className="xl:col-span-2">
+            <div className="xl:col-span-3">
               <FilterSelect
                 label="Sonuç"
                 value={filters.status}
                 onChange={(value) => updateFilter('status', value)}
                 options={statusOptions}
               />
-            </div>
-            <div className="xl:col-span-3">
-              <ActionButton className="w-full" onClick={clearFilters} icon={<Icon name="x" />}>
-                Temizle
-              </ActionButton>
             </div>
           </div>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:max-w-xl">

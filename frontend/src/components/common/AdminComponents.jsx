@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useId, useState } from 'react';
 
 const baseButton =
@@ -81,6 +82,12 @@ export const Icon = ({ name, className = 'w-4 h-4' }) => {
       <>
         <line x1="18" y1="6" x2="6" y2="18" />
         <line x1="6" y1="6" x2="18" y2="18" />
+      </>
+    ),
+    history: (
+      <>
+        <path d="M3 11a9 9 0 1 1 2.6 7M3 5v6h6" />
+        <path d="M12 7v5l3 2" />
       </>
     ),
     filter: <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />,
@@ -178,10 +185,10 @@ export const PageHeader = ({ title, description, actions }) => (
   </div>
 );
 
-export const StatCard = ({ id, title, value, tone = 'blue', icon, helper }) => (
+export const StatCard = ({ id, title, value, tone = 'blue', icon, helper, to }) => (
   <article id={id} className="metric" data-tone={tone}>
     <div>
-      <p>{title}</p>
+      <p>{to ? <Link to={to}>{title} <span aria-hidden="true">↗</span></Link> : title}</p>
       <strong>{value}</strong>
       {helper && <small>{helper}</small>}
     </div>
@@ -292,7 +299,7 @@ export const SearchInput = ({ value, onChange, placeholder = 'Ara...', id = 'sea
   </div>
 );
 
-export const FilterPanel = ({ values, children }) => {
+export const FilterPanel = ({ values, search, results, onReset, children }) => {
   const [expanded, setExpanded] = useState(false);
   const id = useId();
   const count = values.filter(value => value && value !== 'all').length;
@@ -304,6 +311,17 @@ export const FilterPanel = ({ values, children }) => {
         {count > 0 && <span>({count})</span>}
       </button>
       <div id={id}>{children}</div>
+      {(count > 0 || search.trim()) && (
+        <div className="filter-summary">
+          <span role="status">{results != null ? results + ' sonuç' : 'Filtreler etkin'}</span>
+          <button type="button" onClick={() => {
+            onReset();
+            document.getElementById(id)?.querySelector('input[type="search"]')?.focus();
+          }}>
+            <Icon name="x" /> Tümünü temizle
+          </button>
+        </div>
+      )}
     </section>
   );
 };

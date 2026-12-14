@@ -242,7 +242,14 @@ const Doors = () => {
         <StatCard title="Bakımda" value={stats.maintenance} tone="rose" icon={<Icon name="wrench" />} />
       </div>
 
-      <FilterPanel values={[statusFilter, typeFilter]}>
+      <FilterPanel
+        search={search} results={filteredDoors.length}
+        onReset={() => {
+          setSearch('');
+          setStatusFilter('all');
+          setTypeFilter('all');
+        }}
+        values={[statusFilter, typeFilter]}>
         <div className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm lg:flex-row lg:items-end">
           <div className="flex-1">
             <SearchInput value={search} onChange={setSearch} placeholder="Kapı, konum veya cihaz ara…" />

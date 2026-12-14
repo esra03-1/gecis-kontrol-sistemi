@@ -105,6 +105,13 @@ const Dashboard = () => {
     [summary.stats],
   );
 
+  const destinations = {
+    'total-residents': hasPermission('Kullanıcıları görüntüleme') && '/site-sakinleri',
+    'active-doors': canViewDoors && '/kapilar',
+    'today-access': canViewLogs && '/gecis-kayitlari',
+    alerts: hasPermission('Alarmları görüntüleme') && '/alarmlar',
+  };
+
   const alerts = summary.stats.openAlerts;
   if ((loading || error) && !updated) return (
     <div className="m-6 rounded-2xl bg-white p-6 text-center" role={error ? 'alert' : 'status'}>
@@ -129,7 +136,7 @@ const Dashboard = () => {
         </div>
       </section>
       <section className="metrics" aria-label="Özet istatistikler">
-        {statCards.map(card => <StatCard key={card.id} id={card.id} title={card.title}
+        {statCards.map(card => <StatCard to={destinations[card.id]} key={card.id} id={card.id} title={card.title}
           value={card.value} helper={card.change} icon={card.icon} tone={card.tone} />)}
       </section>
 

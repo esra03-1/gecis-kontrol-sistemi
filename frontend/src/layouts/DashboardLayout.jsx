@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Icon, NotificationDropdown, ProfileModal, UserMenu } from '../components/common';
 import { useTheme } from '../hooks/useTheme.js';
 import { getAlarms } from '../services/alarmService.js';
@@ -25,6 +25,11 @@ const PAGE_DESCRIPTIONS = {
   '/ayarlar': 'Roller, hesaplar ve sistem tercihleri',
   '/yuz-tanima': 'Kapı ve panel için yüz kaydı',
   '/gecis-kayitlari': 'Kapı hareketleri ve panel işlemleri'
+};
+
+const mobileLabels = {
+  dashboard: 'Panel', residents: 'Sakinler', doors: 'Kapılar',
+  'access-logs': 'Kayıtlar', alarms: 'Alarmlar',
 };
 
 const sectionOf = id => ({
@@ -117,6 +122,7 @@ const DashboardLayout = () => {
     [alarmNotifications, readIds],
   );
 
+  const shortcuts = visibleNavItems.filter(item => mobileLabels[item.id]);
   const activeItem = visibleNavItems.find((item) => item.path === location.pathname);
   const activeLabel = activeItem?.label ?? PAGE_TITLES[location.pathname] ?? 'Ana Panel';
   const openProfileModal = () => {
@@ -290,6 +296,16 @@ const DashboardLayout = () => {
         <main key={location.pathname} className="flex-1 overflow-y-auto bg-slate-100 dark:bg-slate-950">
           <Outlet />
         </main>
+        {shortcuts.length > 0 && (
+          <nav className="mobile-shortcuts" aria-label="Hızlı erişim">
+            {shortcuts.map(item => (
+              <NavLink key={item.id} to={item.path} onClick={() => setActiveMenu(null)}>
+                <Icon name={item.icon} className="h-5 w-5" />
+                {mobileLabels[item.id]}
+              </NavLink>
+            ))}
+          </nav>
+        )}
       </div>
       <ProfileModal user={user} isOpen={isProfileModalOpen} onClose={closeProfileModal} onLogout={handleLogout} />
     </div>
