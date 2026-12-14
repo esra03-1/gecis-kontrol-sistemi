@@ -1,10 +1,12 @@
 # Geçiş Kontrol Sistemi
 
-**Geliştirenler — Esra ve Eda**
+**Geliştirenler — [Esra](https://github.com/esra03-1) ve [Eda](https://github.com/gedag)**
 
 Site sakinlerini, kapıları, geçiş kayıtlarını ve alarmları yönetmek için geliştirilen staj projesi. React 19 ve Vite ile hazırlanan arayüz, Express 5 API üzerinden MongoDB ile çalışır. Paneldeki sayfalar kullanıcının rolüne göre açılır.
 
 ![Giriş ekranı](docs/giris.png)
+
+[Yönetim paneli API belgesi](docs/api.md)
 
 ## Yerel kurulum
 
