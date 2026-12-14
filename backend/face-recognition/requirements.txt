@@ -1,0 +1,4 @@
+# opencv-contrib-python, OpenCV çekirdeğini ve LBPH Face Recognizer'ı birlikte sağlar.
+opencv-contrib-python==4.13.0.92
+requests
+numpy

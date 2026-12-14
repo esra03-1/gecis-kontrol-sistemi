@@ -1,0 +1,16 @@
+export const permissions = [
+  'Ana Panel görüntüleme',
+  'Kullanıcıları görüntüleme',
+  'Kullanıcı ekleme',
+  'Kullanıcı düzenleme',
+  'Kullanıcı silme',
+  'Kapıları görüntüleme',
+  'Kapı ekleme',
+  'Kapı düzenleme',
+  'Kapı silme',
+  'Logları görüntüleme',
+  'Alarmları görüntüleme',
+  'Alarm çözme',
+  'Rolleri yönetme',
+  'Sistem ayarlarını değiştirme',
+];

@@ -1,0 +1,79 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #0f172a;
+  background: #f1f5f9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { min-width: 320px; background: #f1f5f9; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body, #root { width: 100%; min-height: 100%; margin: 0; }
+body { min-width: 320px; min-height: 100svh; overflow-x: hidden; font-size: 16px; line-height: 1.5; }
+button, input, select, textarea { font-family: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+img, video, svg { display: block; max-width: 100%; }
+table { border-collapse: collapse; }
+h1, h2, h3, h4, h5, h6, p { overflow-wrap: break-word; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; }
+::selection { color: #fff; background: #2563eb; }
+
+/* Ortak panel yüzeyleri: tüm sayfalarda aynı kart, kenarlık ve gölge dili. */
+.bg-white.rounded-2xl,
+.rounded-2xl.bg-white {
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.035);
+}
+
+.dark body, .dark #root { background: #020617; }
+.dark .bg-white { background-color: #0f172a !important; }
+.dark .bg-slate-100,
+.dark .bg-slate-50,
+.dark .bg-slate-50\/80,
+.dark .bg-slate-50\/70,
+.dark .bg-slate-50\/60,
+.dark .bg-slate-50\/50 { background-color: #020617 !important; }
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-50\/70:hover,
+.dark .hover\:bg-slate-100:hover { background-color: #1e293b !important; }
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-300 { border-color: #1e293b !important; }
+.dark .divide-slate-50 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
+.dark .text-slate-800,
+.dark .text-slate-900,
+.dark .text-slate-700 { color: #f8fafc !important; }
+.dark .text-slate-600,
+.dark .text-slate-500 { color: #cbd5e1 !important; }
+.dark .text-slate-400 { color: #94a3b8 !important; }
+.dark input, .dark select, .dark textarea { color-scheme: dark; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.login-shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3rem, 8vw, 10rem);
+  min-height: 100dvh;
+  padding: clamp(1rem, 4vw, 4rem);
+  background: radial-gradient(ellipse at 25% 36%, #173b66, transparent 60%), #08162c;
+}
+.login-brand { display: none; color: white; max-width: 28rem; }
+@media (min-width: 64rem) { .login-brand { display: block; } }
+@media (max-width: 40rem) { .login-shell input { font-size: 1rem; } }
+:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
+.dark .login-shell [role="tab"][aria-selected="true"] { color: #93c5fd; }
