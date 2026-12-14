@@ -42,3 +42,15 @@ test("Ana panel izni tek başına geçiş ve kapı ayrıntılarını açmaz", as
   assert.deepEqual(response.data.recentAccess, []);
   assert.deepEqual(response.data.doors, []);
 });
+
+test("Kayıt filtreleri Türkiye saatiyle gün sınırlarını ve gösterim süresini uygular", async (t) => {
+  const { logWindow } = require("../src/utils/logWindow");
+  const settings = require("../src/models/SystemSetting");
+  const now = Date.parse("2026-07-05T09:00:00Z");
+  t.mock.method(Date, "now", () => now);
+  t.mock.method(settings, "current", async () => ({ logRetentionDays: 30 }));
+  const day = await logWindow("2026-07-01", "2026-07-01");
+  assert.equal(day.$gte.toISOString(), "2026-06-30T21:00:00.000Z");
+  assert.equal(day.$lte.toISOString(), "2026-07-01T20:59:59.999Z");
+  assert.equal((await logWindow("2026-01-01")).$gte.getTime(), now - 30 * 86400000);
+});

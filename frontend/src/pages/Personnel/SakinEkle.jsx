@@ -183,6 +183,7 @@ const SakinEkle = () => {
   /* ── Submit ── */
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting || submitted) return;
     const errs = validate();
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
 
@@ -195,7 +196,7 @@ const SakinEkle = () => {
         await createUser(form);
       }
       setSubmitted(true);
-      setTimeout(() => navigate('/site-sakinleri'), 700);
+      navigate('/site-sakinleri', { replace: true });
     } catch (requestError) {
       setApiError(requestError.message);
     } finally {

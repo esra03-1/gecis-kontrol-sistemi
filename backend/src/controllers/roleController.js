@@ -78,7 +78,16 @@ const updateRole = async (req, res) => {
     const existingRole = await Role.findById(req.params.id);
     if (!existingRole) return res.status(404).json({ success: false, message: "Rol bulunamadı." });
 
-    const updates = { ...req.body };
+    const { name, description, permissions: nextPermissions } = req.body;
+    const updates = Object.fromEntries(
+      Object.entries({ name, description, permissions: nextPermissions }).filter(([, value]) => value !== undefined)
+    );
+    if (nextPermissions !== undefined && (!Array.isArray(nextPermissions) || !nextPermissions.length)) {
+      return res.status(400).json({ success: false, message: "En az bir yetki seçin." });
+    }
+    if (String(req.authUser.role._id) === req.params.id && nextPermissions && !nextPermissions.includes("Rolleri yönetme")) {
+      return res.status(409).json({ success: false, message: "Kendi rolünüzden rol yönetimi iznini kaldıramazsınız." });
+    }
     if (existingRole.isSystem) delete updates.name;
 
     Object.assign(existingRole, updates);
@@ -100,21 +109,14 @@ const deleteRole = async (req, res) => {
       return res.status(409).json({ success: false, message: "Varsayılan sistem rolleri silinemez." });
     }
 
-    const fallbackRole = await Role.findOne({
-      _id: { $ne: role._id },
-      name: { $in: ["Güvenlik Görevlisi", "Süper Admin"] },
-    }).sort({ name: -1 });
-
-    if (!fallbackRole && (await PanelUser.exists({ role: role._id }))) {
-      return res.status(409).json({ success: false, message: "Bu role bağlı kullanıcılar için başka bir rol bulunamadı." });
+    if (await PanelUser.exists({ role: role._id })) {
+      return res.status(409).json({ success: false, message: "Önce bu role bağlı hesaplara başka bir rol atayın." });
     }
-
-    if (fallbackRole) await PanelUser.updateMany({ role: role._id }, { role: fallbackRole._id });
     await Role.findByIdAndDelete(role._id);
     res.status(200).json({
       success: true,
       message: "Rol silindi.",
-      data: { deletedRoleId: role._id, fallbackRole },
+      data: { deletedRoleId: role._id },
     });
   } catch (error) {
     res.status(500).json({ success: false, message: "Rol silinemedi.", error: error.message });

@@ -17,7 +17,7 @@ const router = express.Router();
 router.post("/check", authenticate, checkAccessPermission);
 router.post("/face-detect", authenticate, detectFace);
 router.post("/face-recognize", authenticate, recognizeUserFace);
-router.get("/face-enrollments", authenticate, getFaceEnrollments);
+router.get("/face-enrollments", ...authorizeAny("Kullanıcı düzenleme"), getFaceEnrollments);
 router.post(
   "/face-enroll/:userId",
   ...authorizeAny("Kullanıcı düzenleme"),

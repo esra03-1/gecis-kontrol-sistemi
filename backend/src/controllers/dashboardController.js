@@ -2,12 +2,13 @@ const User = require("../models/User");
 const Door = require("../models/Door");
 const AccessLog = require("../models/AccessLog");
 const Alarm = require("../models/Alarm");
+const { logWindow } = require("../utils/logWindow");
 
 const getDashboardSummary = async (req, res) => {
   try {
     const permissions = req.authUser.role?.permissions || [];
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
+    const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+    const startOfToday = new Date(day + "T00:00:00+03:00");
 
     const [
       totalResidents,
@@ -29,7 +30,7 @@ const getDashboardSummary = async (req, res) => {
       AccessLog.countDocuments({ accessTime: { $gte: startOfToday } }),
       Alarm.countDocuments({ status: { $ne: "resolved" } }),
       Alarm.countDocuments({ status: { $ne: "resolved" }, priority: "critical" }),
-      permissions.includes("Logları görüntüleme") ? AccessLog.find()
+      permissions.includes("Logları görüntüleme") ? AccessLog.find({ accessTime: await logWindow() })
         .select("user door accessTime accessStatus resultType detectedUserName doorName")
         .populate("user", "firstName lastName")
         .populate("door", "name code status")

@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 
-const TOKEN_TTL_SECONDS = 8 * 60 * 60;
+const TOKEN_TTL_SECONDS = 30 * 60;
 
 const getAuthSecret = () => {
   const secret = process.env.AUTH_SECRET;
@@ -32,9 +32,9 @@ const verifyPassword = (password, storedHash = "") => {
 const sign = (value) =>
   crypto.createHmac("sha256", getAuthSecret()).update(value).digest("base64url");
 
-const createToken = (userId) => {
+const createToken = (userId, lifetime = TOKEN_TTL_SECONDS) => {
   const payload = Buffer.from(
-    JSON.stringify({ sub: String(userId), exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS })
+    JSON.stringify({ sub: String(userId), exp: Math.floor(Date.now() / 1000) + lifetime })
   ).toString("base64url");
 
   return `${payload}.${sign(payload)}`;

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Icon, NotificationDropdown, ProfileModal, UserMenu } from '../components/common';
 import { useTheme } from '../hooks/useTheme.js';
-import { getAlarms, updateAlarmStatus } from '../services/alarmService.js';
+import { getAlarms } from '../services/alarmService.js';
 import { useAuth } from '../hooks/useAuth.js';
 
 import { NAV_ITEMS } from '../routes/navigation.js';
@@ -57,7 +57,20 @@ const DashboardLayout = () => {
     };
   }, [sidebarOpen]);
 
-  const canViewAlarms = hasPermission('Alarmları görüntüleme');
+  const canViewAlarms = hasPermission('Alarmları görüntüleme') && user?.alarmNotifications !== false;
+  const readKey = 'gks.notifications.' + user?.id;
+  const [readIds, setReadIds] = useState(() => {
+    try {
+      const ids = JSON.parse(localStorage.getItem(readKey) || '[]');
+      return new Set(Array.isArray(ids) ? ids : []);
+    } catch { return new Set(); }
+  });
+  const [alarmRevision, setAlarmRevision] = useState(0);
+  useEffect(() => {
+    const reload = () => setAlarmRevision(value => value + 1);
+    window.addEventListener('gks:alarms-changed', reload);
+    return () => window.removeEventListener('gks:alarms-changed', reload);
+  }, []);
   const visibleNavItems = useMemo(
     () => NAV_ITEMS.filter((item) => hasAnyPermission(item.permissions)),
     [hasAnyPermission],
@@ -73,7 +86,7 @@ const DashboardLayout = () => {
 
     getAlarms()
       .then((alarms) => {
-        if (!cancelled) setAlarmNotifications(alarms.slice(0, 8));
+        if (!cancelled) setAlarmNotifications(alarms);
       })
       .catch(() => {
         if (!cancelled) setAlarmNotifications([]);
@@ -82,11 +95,11 @@ const DashboardLayout = () => {
     return () => {
       cancelled = true;
     };
-  }, [canViewAlarms, location.pathname]);
+  }, [canViewAlarms, location.pathname, alarmRevision, activeMenu]);
 
   const newAlarmCount = useMemo(
-    () => alarmNotifications.filter((alarm) => alarm.status === 'Yeni').length,
-    [alarmNotifications],
+    () => alarmNotifications.filter((alarm) => alarm.status === 'Yeni' && !readIds.has(alarm.id)).length,
+    [alarmNotifications, readIds],
   );
   const notifications = useMemo(
     () =>
@@ -99,9 +112,9 @@ const DashboardLayout = () => {
           timeStyle: 'short',
         }),
         status: alarm.priority,
-        unread: alarm.status === 'Yeni',
+        unread: alarm.status === 'Yeni' && !readIds.has(alarm.id),
       })),
-    [alarmNotifications],
+    [alarmNotifications, readIds],
   );
 
   const activeItem = visibleNavItems.find((item) => item.path === location.pathname);
@@ -115,22 +128,10 @@ const DashboardLayout = () => {
     logout();
     navigate('/login', { replace: true });
   };
-  const markNotificationsAsRead = async () => {
-    const newAlarms = alarmNotifications.filter((alarm) => alarm.status === 'Yeni');
-    if (newAlarms.length === 0) return;
-
-    const results = await Promise.allSettled(
-      newAlarms.map((alarm) => updateAlarmStatus(alarm.id, 'İnceleniyor')),
-    );
-    const updatedIds = new Set(
-      results.flatMap((result, index) => (result.status === 'fulfilled' ? [newAlarms[index].id] : [])),
-    );
-    setAlarmNotifications((current) =>
-      current.map((alarm) => (updatedIds.has(alarm.id) ? { ...alarm, status: 'İnceleniyor' } : alarm)),
-    );
-
-    const failedResult = results.find((result) => result.status === 'rejected');
-    if (failedResult) throw failedResult.reason;
+  const markNotificationsAsRead = () => {
+    const ids = alarmNotifications.filter(alarm => alarm.status === 'Yeni').map(alarm => alarm.id);
+    localStorage.setItem(readKey, JSON.stringify(ids));
+    setReadIds(new Set(ids));
   };
 
   return (

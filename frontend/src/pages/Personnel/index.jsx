@@ -158,14 +158,14 @@ const SiteSakinleri = () => {
 
   /* ── Computed list ── */
   const filtered = residents.filter((r) => {
-    const term = search.toLowerCase();
+    const term = search.trim().toLocaleLowerCase('tr-TR');
     const matchSearch =
-      r.fullName.toLowerCase().includes(term) ||
-      r.email.toLowerCase().includes(term) ||
+      r.fullName.toLocaleLowerCase('tr-TR').includes(term) ||
+      r.email.toLocaleLowerCase('tr-TR').includes(term) ||
       r.phone.includes(search) ||
       r.tcNo.includes(search) ||
-      r.cardId.toLowerCase().includes(term) ||
-      r.unit.toLowerCase().includes(term);
+      r.cardId.toLocaleLowerCase('tr-TR').includes(term) ||
+      r.unit.toLocaleLowerCase('tr-TR').includes(term);
     const matchStatus =
       filterStatus === 'all' || r.status === filterStatus;
     return matchSearch && matchStatus;

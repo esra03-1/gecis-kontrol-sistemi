@@ -36,6 +36,7 @@ const FaceRecognition = () => {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const cameraRequestRef = useRef(0);
+  const optionsRequestRef = useRef(0);
   const requestedPersonIdRef = useRef(location.state?.enrollmentPersonId || '');
   const requestedEnrollmentType = location.state?.enrollmentType;
   const [users, setUsers] = useState([]);
@@ -63,15 +64,17 @@ const FaceRecognition = () => {
   const [submitError, setSubmitError] = useState('');
 
   const loadOptions = useCallback(async () => {
+    const requestId = ++optionsRequestRef.current;
     setLoadingOptions(true);
     setOptionsError('');
 
     const [usersResult, enrollmentsResult, panelUsersResult, panelEnrollmentsResult] = await Promise.allSettled([
-      getUsers(),
+      canManageResidentFaces ? getUsers() : Promise.resolve([]),
       canManageResidentFaces ? getFaceEnrollments() : Promise.resolve([]),
       canManagePanelFaces ? getPanelUsers() : Promise.resolve([]),
       canManagePanelFaces ? getPanelFaceEnrollments() : Promise.resolve([]),
     ]);
+    if (requestId !== optionsRequestRef.current) return;
     const loadedUsers = usersResult.status === 'fulfilled' && Array.isArray(usersResult.value) ? usersResult.value : [];
     const loadedEnrollments = enrollmentsResult.status === 'fulfilled' && Array.isArray(enrollmentsResult.value)
       ? enrollmentsResult.value
@@ -94,7 +97,7 @@ const FaceRecognition = () => {
         .filter((user) => user.status === 'Aktif')
         .map((user) => ({ ...user, fullName: user.name }))
       : loadedUsers.filter((user) => user.status === 'active');
-    const preferredUser = activeUsers[0];
+
     const requestedPersonId = requestedPersonIdRef.current;
     const requestedUserExists = activeUsers.some((user) => user.id === requestedPersonId);
 
@@ -105,7 +108,7 @@ const FaceRecognition = () => {
           ? requestedPersonId
           : activeUsers.some((user) => user.id === current.enrollmentPersonId)
             ? current.enrollmentPersonId
-            : preferredUser?.id || '',
+            : '',
       };
     });
     requestedPersonIdRef.current = '';
@@ -162,13 +165,8 @@ const FaceRecognition = () => {
 
   const updateEnrollmentType = (nextType) => {
     if (nextType === enrollmentType) return;
-    const nextUsers = nextType === 'panel'
-      ? panelUsers
-        .filter((user) => user.status === 'Aktif')
-        .map((user) => ({ ...user, fullName: user.name }))
-      : users.filter((user) => user.status === 'active');
     setEnrollmentType(nextType);
-    setForm({ enrollmentPersonId: nextUsers[0]?.id || '' });
+    setForm({ enrollmentPersonId: '' });
     clearOperation();
     setConfirmDeleteEnrollment(false);
   };
@@ -238,7 +236,9 @@ const FaceRecognition = () => {
     clearOperation();
 
     try {
+      const requestId = cameraRequestRef.current;
       const descriptor = await extractFaceDescriptor(videoRef.current);
+      if (requestId !== cameraRequestRef.current) return;
       const enrollment = enrollmentType === 'panel'
         ? await enrollPanelFaceSample(form.enrollmentPersonId, descriptor)
         : await enrollFaceSample(form.enrollmentPersonId, descriptor);
@@ -255,7 +255,7 @@ const FaceRecognition = () => {
   };
 
   const handleDeleteEnrollment = async () => {
-    if (!form.enrollmentPersonId || submitting) return;
+    if (!form.enrollmentPersonId || submitting || loadingOptions) return;
     setSubmitting(true);
     setSubmitError('');
     try {
@@ -415,7 +415,7 @@ const FaceRecognition = () => {
                 className={inputClass}
                 value={form.enrollmentPersonId}
                 onChange={(event) => updateForm('enrollmentPersonId', event.target.value)}
-                disabled={!canManageSelectedType || loadingOptions || activeUsers.length === 0}
+                disabled={submitting || !canManageSelectedType || loadingOptions || activeUsers.length === 0}
               >
                 <option value="">Kullanıcı seçin</option>
                 {activeUsers.map((user) => (

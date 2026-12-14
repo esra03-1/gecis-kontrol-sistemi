@@ -1,3 +1,4 @@
+const { logWindow } = require("../utils/logWindow");
 const ActivityLog = require("../models/ActivityLog");
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -9,11 +10,7 @@ const getActivityLogs = async (req, res) => {
 
     if (category) filter.category = category;
     if (status) filter.status = status;
-    if (startDate || endDate) {
-      filter.occurredAt = {};
-      if (startDate) filter.occurredAt.$gte = new Date(`${startDate}T00:00:00.000`);
-      if (endDate) filter.occurredAt.$lte = new Date(`${endDate}T23:59:59.999`);
-    }
+    filter.occurredAt = await logWindow(startDate, endDate);
     if (search?.trim()) {
       const query = escapeRegex(search.trim());
       filter.$or = [

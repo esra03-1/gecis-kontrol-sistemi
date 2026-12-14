@@ -61,7 +61,7 @@ const updateAlarm = async (req, res) => {
     if (updates.status && updates.status !== "resolved") updates.resolvedAt = null;
 
     const alarm = await populateAlarm(
-      Alarm.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true })
+      Alarm.findByIdAndUpdate(req.params.id, updates, { returnDocument: "after", runValidators: true })
     );
     if (!alarm) return res.status(404).json({ success: false, message: "Alarm bulunamadı." });
     res.status(200).json({ success: true, message: "Alarm güncellendi.", data: alarm });

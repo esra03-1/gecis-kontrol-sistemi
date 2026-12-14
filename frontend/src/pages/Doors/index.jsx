@@ -23,7 +23,7 @@ const emptyForm = {
   type: 'Kapı',
   status: 'Aktif',
   deviceCode: '',
-  authorizedGroup: '',
+  allowedRoles: ['resident', 'manager', 'admin'],
 };
 
 const typeOptions = [
@@ -50,7 +50,7 @@ const formatDateTime = (value) =>
   }).format(new Date(value));
 
 const Doors = () => {
-  const { hasPermission } = useAuth();
+  const { hasPermission, user } = useAuth();
   const canAdd = hasPermission('Kapı ekleme');
   const canEdit = hasPermission('Kapı düzenleme');
   const canDelete = hasPermission('Kapı silme');
@@ -107,12 +107,15 @@ const Doors = () => {
   );
 
   const openCreateModal = () => {
-    setForm(emptyForm);
+    setError('');
+    const defaults = { locked: 'Kilitli', passive: 'Pasif', active: 'Aktif' };
+    setForm({ ...emptyForm, status: defaults[user?.defaultLockMode] || 'Aktif' });
     setErrors({});
     setModalMode('create');
   };
 
   const openEditModal = (door) => {
+    setError('');
     setForm(door);
     setErrors({});
     setModalMode('edit');
@@ -123,7 +126,7 @@ const Doors = () => {
     if (!form.name.trim()) nextErrors.name = 'Kapı adı zorunludur.';
     if (!form.location.trim()) nextErrors.location = 'Konum zorunludur.';
     if (!form.deviceCode.trim()) nextErrors.deviceCode = 'Cihaz IP veya kodu zorunludur.';
-    if (!form.authorizedGroup.trim()) nextErrors.authorizedGroup = 'Yetkili grup zorunludur.';
+    if (!form.allowedRoles?.length) nextErrors.allowedRoles = 'En az bir rol seçin.';
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -230,7 +233,7 @@ const Doors = () => {
         </div>
       )}
 
-      <ApiFeedback loading={loading} error={error} onRetry={loadDoors} />
+      <ApiFeedback loading={loading} error={modalMode || deleteTarget ? null : error} onRetry={loadDoors} />
 
       <div className="metrics">
         <StatCard title="Toplam Kapı" value={stats.total} tone="blue" icon={<Icon name="shield" />} />
@@ -254,7 +257,7 @@ const Doors = () => {
       {modalMode && ((modalMode === 'create' && canAdd) || (modalMode === 'edit' && canEdit)) && (
         <FormModal
           title={modalMode === 'edit' ? 'Kapı / Turnike Düzenle' : 'Yeni Kapı / Turnike Ekle'}
-          description="Cihaz ve yetki bilgileri daha sonra API üzerinden güncellenebilir."
+          description="Bu geçiş noktasını kullanabilecek rolleri seçin."
           onClose={() => setModalMode(null)}
           footer={
             <>
@@ -265,6 +268,7 @@ const Doors = () => {
             </>
           }
         >
+          <ApiFeedback error={error} />
           <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Kapı adı" error={errors.name}>
               <input className={inputClass} value={form.name} onChange={(event) => setForm((prev) => ({ ...prev, name: event.target.value }))} />
@@ -289,15 +293,28 @@ const Doors = () => {
             <Field label="Cihaz IP / Kod" error={errors.deviceCode}>
               <input className={inputClass} value={form.deviceCode} onChange={(event) => setForm((prev) => ({ ...prev, deviceCode: event.target.value }))} />
             </Field>
-            <Field label="Yetkili grup" error={errors.authorizedGroup}>
-              <input className={inputClass} value={form.authorizedGroup} onChange={(event) => setForm((prev) => ({ ...prev, authorizedGroup: event.target.value }))} />
-            </Field>
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold">Geçiş izni olan roller</legend>
+              <div className="flex flex-wrap gap-3">
+                {Object.entries({ resident: 'Sakin', manager: 'Yönetici', admin: 'Admin' }).map(([role, label]) => (
+                  <label key={role} className="flex items-center gap-1 text-sm">
+                    <input type="checkbox" checked={form.allowedRoles.includes(role)}
+                      onChange={({ target: { checked } }) => setForm(prev => ({
+                        ...prev, allowedRoles: checked ? [...prev.allowedRoles, role] : prev.allowedRoles.filter(value => value !== role),
+                      }))} />
+                    {label}
+                  </label>
+                ))}
+              </div>
+              {errors.allowedRoles && <p role="alert" className="text-sm text-rose-600">{errors.allowedRoles}</p>}
+            </fieldset>
           </form>
         </FormModal>
       )}
 
       {canDelete && deleteTarget && (
         <ConfirmModal
+          error={error}
           title="Kapı / Turnike Sil"
           description={`${deleteTarget.name} kaydını silmek istediğinize emin misiniz?`}
           confirmLabel="Evet, Sil"

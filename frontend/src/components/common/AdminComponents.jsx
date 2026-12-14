@@ -399,14 +399,15 @@ export const DataTable = ({ columns, rows, emptyMessage = 'Kayıt bulunamadı.' 
   </div>
 );
 
-export const ConfirmModal = ({ title, description, confirmLabel = 'Onayla', onConfirm, onCancel, variant = 'danger' }) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+export const ConfirmModal = ({ title, description, error, confirmLabel = 'Onayla', onConfirm, onCancel, variant = 'danger' }) => (
+  <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-900 dark:ring-1 dark:ring-slate-800">
       <div className={`mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full ${variant === 'danger' ? 'bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300' : 'bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300'}`}>
         <Icon name={variant === 'danger' ? 'trash' : 'shield'} />
       </div>
       <h2 className="text-center text-base font-semibold text-slate-800 dark:text-slate-100">{title}</h2>
       <p className="mt-2 text-center text-sm text-slate-500 dark:text-slate-400">{description}</p>
+      <ApiFeedback error={error} />
       <div className="mt-6 flex gap-3">
         <ActionButton className="flex-1" onClick={onCancel}>Vazgeç</ActionButton>
         <ActionButton className="flex-1" variant={variant === 'danger' ? 'danger' : 'primary'} onClick={onConfirm}>
@@ -418,8 +419,8 @@ export const ConfirmModal = ({ title, description, confirmLabel = 'Onayla', onCo
 );
 
 export const FormModal = ({ title, description, children, onClose, footer }) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-    <div className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl dark:bg-slate-900 dark:ring-1 dark:ring-slate-800">
+  <div className="fixed inset-0 z-[130] flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div className="max-h-[94dvh] overflow-y-auto w-full max-w-2xl rounded-2xl bg-white shadow-2xl dark:bg-slate-900 dark:ring-1 dark:ring-slate-800">
       <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4 dark:border-slate-800">
         <div>
           <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">{title}</h2>

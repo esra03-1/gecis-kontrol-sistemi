@@ -1,0 +1,9 @@
+{
+  "name": "gecis-kontrol-tests",
+  "private": true,
+  "scripts": { "test": "node panel.cjs" },
+  "devDependencies": {
+    "mongodb-memory-server-core": "12.0.0",
+    "playwright-core": "1.66.0"
+  }
+}

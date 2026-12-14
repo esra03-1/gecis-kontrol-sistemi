@@ -64,6 +64,12 @@ const SystemActivityLogs = ({ onTabChange }) => {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (filters.startDate && filters.endDate && filters.startDate > filters.endDate) {
+      setLoading(false);
+      setLogs([]);
+      setError('Başlangıç tarihi bitiş tarihinden sonra olamaz.');
+      return undefined;
+    }
     let active = true;
     const timer = setTimeout(async () => {
       setLoading(true);
@@ -85,9 +91,9 @@ const SystemActivityLogs = ({ onTabChange }) => {
   }, [filters]);
 
   const stats = useMemo(() => {
-    const today = new Date().toLocaleDateString('sv-SE');
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
     const todayLogs = logs.filter(
-      (log) => new Date(log.occurredAt).toLocaleDateString('sv-SE') === today,
+      (log) => new Date(log.occurredAt).toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }) === today,
     );
     return {
       today: todayLogs.length,

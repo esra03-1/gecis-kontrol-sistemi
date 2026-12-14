@@ -32,7 +32,7 @@ const emptyRole = {
 };
 
 const Settings = () => {
-  const { hasPermission } = useAuth();
+  const { hasPermission, refreshUser, user: currentUser } = useAuth();
   const canManageRoles = hasPermission('Rolleri yönetme');
   const canManageSystem = hasPermission('Sistem ayarlarını değiştirme');
   const [activeTab, setActiveTab] = useState(canManageRoles ? 'roles' : 'system');
@@ -79,12 +79,14 @@ const Settings = () => {
   }, [loadSettings]);
 
   const openCreateModal = () => {
+    setError('');
     setRoleForm(emptyRole);
     setErrors({});
     setModalMode('create');
   };
 
   const openEditModal = (role) => {
+    setError('');
     setRoleForm(role);
     setErrors({});
     setModalMode('edit');
@@ -116,6 +118,7 @@ const Settings = () => {
     try {
       if (modalMode === 'edit') {
         const updated = await updateRole(roleForm.id, roleForm);
+        if (currentUser.role?.id === updated.id) await refreshUser();
         setRoles((prev) => prev.map((role) => (role.id === updated.id ? updated : role)));
       } else {
         const created = await createRole(roleForm);
@@ -151,6 +154,7 @@ const Settings = () => {
   };
 
   const openPasswordModal = (user) => {
+    setError('');
     setPasswordTarget(user);
     setNewPassword('');
     setPasswordError('');
@@ -178,7 +182,14 @@ const Settings = () => {
     setError('');
     setSettingsSaved(false);
     try {
+      if (!Number.isInteger(systemSettings.sessionTimeout) || systemSettings.sessionTimeout < 5 || systemSettings.sessionTimeout > 43200) {
+        throw new Error('Oturum süresi 5 ile 43200 dakika arasında bir tam sayı olmalıdır.');
+      }
+      if (!Number.isInteger(systemSettings.logRetentionDays) || systemSettings.logRetentionDays < 30 || systemSettings.logRetentionDays > 36500) {
+        throw new Error('Görüntüleme süresi 30 ile 36500 gün arasında bir tam sayı olmalıdır.');
+      }
       setSystemSettings(await updateSystemSettings(systemSettings));
+      await refreshUser();
       setSettingsSaved(true);
     } catch (requestError) {
       setError(requestError.message);
@@ -204,7 +215,7 @@ const Settings = () => {
         <div className="flex gap-2">
           <ActionButton icon={<Icon name="edit" />} onClick={() => openEditModal(role)}>Düzenle</ActionButton>
           {!role.isSystem && (
-            <ActionButton variant="danger" icon={<Icon name="trash" />} onClick={() => setDeleteTarget(role)}>Sil</ActionButton>
+            <ActionButton variant="danger" icon={<Icon name="trash" />} onClick={() => { setError(''); setDeleteTarget(role); }}>Sil</ActionButton>
           )}
         </div>
       ),
@@ -228,6 +239,8 @@ const Settings = () => {
       header: 'Rol',
       render: (user) => (
         <select
+          aria-label={user.name + ' rolü'}
+          disabled={user.id === currentUser.id}
           value={user.roleId}
           onChange={(event) => handleAssignRole(user.id, event.target.value)}
           className="max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 outline-none focus:ring-2 focus:ring-blue-400"
@@ -271,7 +284,7 @@ const Settings = () => {
         </div>
       )}
 
-      <ApiFeedback loading={loading} error={error} onRetry={loadSettings} />
+      <ApiFeedback loading={loading} error={modalMode || deleteTarget || passwordTarget ? null : error} onRetry={loadSettings} />
 
       <div className="metrics">
         <StatCard title="Rol Sayısı" value={roles.length} tone="blue" icon={<Icon name="shield" />} />
@@ -336,7 +349,8 @@ const Settings = () => {
 
       {canManageSystem && activeTab === 'system' && (
         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <p className="mb-4 text-sm text-slate-500">Oturum süresi yeni girişlere, kilit modu yeni kapılara uygulanır. Görüntüleme süresi eski kayıtları silmez.</p>
+          <div onChange={() => setSettingsSaved(false)} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field label="Oturum zaman aşımı (dakika)">
               <input
                 type="number"
@@ -357,7 +371,7 @@ const Settings = () => {
                 <option>Pasif</option>
               </select>
             </Field>
-            <Field label="Log saklama süresi (gün)">
+            <Field label="Kayıtları gösterme süresi (gün)">
               <input
                 type="number"
                 min="30"
@@ -370,11 +384,11 @@ const Settings = () => {
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-sm font-semibold text-slate-700">Alarm bildirimi</p>
-                  <p className="text-xs text-slate-400">Kritik alarm oluştuğunda panel bildirimi gösterilir.</p>
+                  <p className="text-xs text-slate-400">Panelde alarm bildirimlerini göster.</p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSystemSettings((prev) => ({ ...prev, alarmNotifications: !prev.alarmNotifications }))}
+                  onClick={() => { setSettingsSaved(false); setSystemSettings((prev) => ({ ...prev, alarmNotifications: !prev.alarmNotifications })); }}
                   className={[
                     'relative h-7 w-12 shrink-0 rounded-full transition-colors',
                     systemSettings.alarmNotifications ? 'bg-blue-600' : 'bg-slate-300',
@@ -412,10 +426,11 @@ const Settings = () => {
             </>
           }
         >
+          <ApiFeedback error={error} />
           <form onSubmit={handleRoleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Rol adı" error={errors.name}>
-                <input className={inputClass} value={roleForm.name} onChange={(event) => setRoleForm((prev) => ({ ...prev, name: event.target.value }))} />
+                <input className={inputClass} disabled={roleForm.isSystem} value={roleForm.name} onChange={(event) => setRoleForm((prev) => ({ ...prev, name: event.target.value }))} />
               </Field>
               <Field label="Açıklama" error={errors.description}>
                 <input className={inputClass} value={roleForm.description} onChange={(event) => setRoleForm((prev) => ({ ...prev, description: event.target.value }))} />
@@ -456,6 +471,7 @@ const Settings = () => {
             </>
           }
         >
+          <ApiFeedback error={error} />
           <form onSubmit={handlePasswordReset}>
             <Field label="Yeni şifre" error={passwordError}>
               <input
@@ -475,8 +491,9 @@ const Settings = () => {
 
       {deleteTarget && (
         <ConfirmModal
+          error={error}
           title="Rol Sil"
-          description={`${deleteTarget.name} rolünü silmek istediğinize emin misiniz? Bu role bağlı kullanıcılar Güvenlik Görevlisi rolüne alınır.`}
+          description={`${deleteTarget.name} rolünü silmek istediğinize emin misiniz? Silmeden önce bağlı hesaplara başka bir rol atayın.`}
           confirmLabel="Evet, Sil"
           onConfirm={handleDeleteRole}
           onCancel={() => setDeleteTarget(null)}

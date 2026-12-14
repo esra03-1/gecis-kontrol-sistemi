@@ -38,7 +38,7 @@ function App() {
             <Route element={<PermissionRoute anyOf={['Kapıları görüntüleme']} />}>
               <Route path="/kapilar" element={<Doors />} />
             </Route>
-            <Route element={<PermissionRoute anyOf={['Logları görüntüleme']} />}>
+            <Route element={<PermissionRoute anyOf={['Kullanıcı düzenleme', 'Rolleri yönetme']} />}>
               <Route path="/yuz-tanima" element={<FaceRecognition />} />
             </Route>
             <Route element={<PermissionRoute anyOf={['Logları görüntüleme']} />}>

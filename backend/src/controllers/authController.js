@@ -1,3 +1,4 @@
+const SystemSetting = require("../models/SystemSetting");
 const PanelUser = require("../models/PanelUser");
 const { ensureDefaultPanelUsers } = require("./panelUserController");
 const { createToken, verifyPassword } = require("../utils/auth");
@@ -6,6 +7,21 @@ const {
   findBestFaceMatch,
   parseFaceDescriptor,
 } = require("../services/faceDescriptorService");
+
+const sessionUser = (user, settings) => ({
+  ...serializePanelUser(user),
+  alarmNotifications: settings.alarmNotifications,
+  defaultLockMode: settings.defaultLockMode,
+});
+
+const createSession = async (user) => {
+  const settings = await SystemSetting.current();
+  return {
+    token: createToken(user._id, settings.sessionTimeout * 60),
+    expiresAt: Date.now() + settings.sessionTimeout * 60000,
+    user: sessionUser(user, settings),
+  };
+};
 
 const login = async (req, res) => {
   try {
@@ -37,7 +53,7 @@ const login = async (req, res) => {
     res.status(200).json({
       success: true,
       message: "Giriş başarılı.",
-      data: { token: createToken(user._id), user: serializePanelUser(user) },
+      data: await createSession(user),
     });
   } catch (error) {
     res.status(500).json({ success: false, message: "Giriş sırasında hata oluştu.", error: error.message });
@@ -45,7 +61,7 @@ const login = async (req, res) => {
 };
 
 const getCurrentUser = async (req, res) => {
-  res.status(200).json({ success: true, data: serializePanelUser(req.authUser) });
+  res.status(200).json({ success: true, data: sessionUser(req.authUser, await SystemSetting.current()) });
 };
 
 const faceLogin = async (req, res) => {
@@ -81,7 +97,7 @@ const faceLogin = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: `${panelUser.name} yüz doğrulamasıyla giriş yaptı.`,
-      data: { token: createToken(panelUser._id), user: serializePanelUser(panelUser) },
+      data: await createSession(panelUser),
     });
   } catch (error) {
     return res.status(500).json({

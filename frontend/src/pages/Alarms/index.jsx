@@ -110,6 +110,7 @@ const Alarms = () => {
     setError('');
     try {
       const updated = await updateAlarmStatus(alarm.id, status);
+      window.dispatchEvent(new Event('gks:alarms-changed'));
       setAlarms((current) => current.map((item) => (item.id === alarm.id ? updated : item)));
       setDetail((current) => (current?.id === alarm.id ? updated : current));
     } catch (requestError) {
@@ -232,14 +233,14 @@ const Alarms = () => {
             canResolveAlarms ? (
               <>
                 <ActionButton
-                  disabled={updatingAlarmId === detail.id}
+                  disabled={updatingAlarmId === detail.id || detail.status === 'İnceleniyor'}
                   onClick={() => handleStatus(detail, 'İnceleniyor')}
                 >
                   İnceleniyor olarak işaretle
                 </ActionButton>
                 <ActionButton
                   variant="success"
-                  disabled={updatingAlarmId === detail.id}
+                  disabled={updatingAlarmId === detail.id || detail.status === 'Çözüldü'}
                   onClick={() => handleStatus(detail, 'Çözüldü')}
                 >
                   Çözüldü olarak işaretle

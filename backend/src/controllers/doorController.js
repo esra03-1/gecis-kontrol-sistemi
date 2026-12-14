@@ -1,3 +1,4 @@
+const SystemSetting = require("../models/SystemSetting");
 const mongoose = require("mongoose");
 const Door = require("../models/Door");
 
@@ -29,11 +30,13 @@ const createDoor = async (req, res) => {
       description,
     } = normalizeDoorPayload(req.body);
 
+    const initialStatus = status || (await SystemSetting.current()).defaultLockMode;
     const door = await Door.create({
       name,
       code,
       doorType,
-      status,
+      status: initialStatus,
+      isActive: initialStatus !== "passive",
       location,
       allowedRoles,
       deviceCode,
@@ -67,7 +70,9 @@ const createDoor = async (req, res) => {
 // GET /api/doors
 const getDoors = async (req, res) => {
   try {
-    const doors = await Door.find({ isDeleted: { $ne: true } }).sort({ createdAt: -1 });
+    const query = Door.find({ isDeleted: { $ne: true } }).sort({ createdAt: -1 });
+    if (!req.authUser.role.permissions.includes("Kapıları görüntüleme")) query.select("name");
+    const doors = await query;
 
     res.status(200).json({
       success: true,
@@ -95,7 +100,7 @@ const getDoorById = async (req, res) => {
       });
     }
 
-    const door = await Door.findById(id);
+    const door = await Door.findOne({ _id: id, isDeleted: { $ne: true } });
 
     if (!door) {
       return res.status(404).json({
@@ -129,8 +134,8 @@ const updateDoor = async (req, res) => {
       });
     }
 
-    const updatedDoor = await Door.findByIdAndUpdate(id, normalizeDoorPayload(req.body), {
-      new: true,
+    const updatedDoor = await Door.findOneAndUpdate({ _id: id, isDeleted: { $ne: true } }, normalizeDoorPayload(req.body), {
+      returnDocument: "after",
       runValidators: true,
     });
 
@@ -175,10 +180,10 @@ const deleteDoor = async (req, res) => {
       });
     }
 
-    const deletedDoor = await Door.findByIdAndUpdate(
-      id,
+    const deletedDoor = await Door.findOneAndUpdate(
+      { _id: id, isDeleted: { $ne: true } },
       { isActive: false, status: "passive", isDeleted: true },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!deletedDoor) {

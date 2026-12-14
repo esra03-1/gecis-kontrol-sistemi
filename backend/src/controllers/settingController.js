@@ -5,7 +5,7 @@ const getSystemSettings = async (_req, res) => {
     const settings = await SystemSetting.findOneAndUpdate(
       { key: "default" },
       { $setOnInsert: { key: "default" } },
-      { new: true, upsert: true, setDefaultsOnInsert: true }
+      { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
     );
     res.status(200).json({ success: true, data: settings });
   } catch (error) {
@@ -17,8 +17,12 @@ const updateSystemSettings = async (req, res) => {
   try {
     const settings = await SystemSetting.findOneAndUpdate(
       { key: "default" },
-      req.body,
-      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+      { $set: Object.fromEntries(
+        ["sessionTimeout", "alarmNotifications", "defaultLockMode", "logRetentionDays"]
+          .filter(key => req.body[key] !== undefined)
+          .map(key => [key, req.body[key]])
+      ) },
+      { returnDocument: "after", upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
     res.status(200).json({ success: true, message: "Sistem ayarları kaydedildi.", data: settings });
   } catch (error) {

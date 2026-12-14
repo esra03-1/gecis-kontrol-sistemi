@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const PanelUser = require("../models/PanelUser");
+const Role = require("../models/Role");
 const { ensureDefaultRoles } = require("./roleController");
 const { hashPassword } = require("../utils/auth");
 
@@ -87,14 +88,23 @@ const updatePanelUser = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ success: false, message: "Geçersiz panel kullanıcısı ID bilgisi." });
     }
-    const updates = { ...req.body };
-    delete updates.passwordHash;
-    if (updates.password) {
+    const updates = Object.fromEntries(
+      Object.entries(req.body).filter(([field]) => ["name", "email", "status", "role", "password"].includes(field))
+    );
+    if ("role" in updates) {
+      if (String(req.authUser._id) === req.params.id) {
+        return res.status(409).json({ success: false, message: "Kendi rolünüzü değiştiremezsiniz." });
+      }
+      if (!mongoose.isObjectIdOrHexString(updates.role) || !(await Role.exists({ _id: updates.role }))) {
+        return res.status(400).json({ success: false, message: "Geçerli bir rol seçin." });
+      }
+    }
+    if ("password" in updates) {
       updates.passwordHash = hashPassword(updates.password);
       delete updates.password;
     }
     const user = await populateRole(
-      PanelUser.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true })
+      PanelUser.findByIdAndUpdate(req.params.id, updates, { returnDocument: "after", runValidators: true })
     );
     if (!user) return res.status(404).json({ success: false, message: "Panel kullanıcısı bulunamadı." });
     res.status(200).json({ success: true, message: "Panel kullanıcısı güncellendi.", data: user });

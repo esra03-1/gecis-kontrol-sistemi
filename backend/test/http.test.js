@@ -13,6 +13,7 @@ test("HTTP ile giriş, oturum ve yetki kontrolü", async (t) => {
     _id: "test", name: "Test", email: "test@example.org", status: "active",
     role: { permissions: [] }, passwordHash: hashPassword(password), save: async () => {},
   };
+  t.mock.method(require("../src/models/SystemSetting"), "current", async () => ({ sessionTimeout: 17 }));
   t.mock.method(defaults, "ensureDefaultPanelUsers", async () => {});
   t.mock.method(PanelUser, "findOne", () => ({ select: () => ({ populate: async () => user }) }));
   t.mock.method(PanelUser, "findById", () => ({ populate: async () => user }));
@@ -30,6 +31,8 @@ test("HTTP ile giriş, oturum ve yetki kontrolü", async (t) => {
   const response = await login(password);
   assert.equal(response.status, 200);
   const { data } = await response.json();
+  const { exp } = require("../src/utils/auth").verifyToken(data.token);
+  assert.ok(Math.abs(exp - Math.floor(Date.now() / 1000) - 17 * 60) <= 2);
   const headers = { Authorization: "Bearer " + data.token };
   assert.equal((await fetch(url + "/auth/me", { headers })).status, 200);
   assert.equal((await fetch(url + "/dashboard/summary", { headers })).status, 403);

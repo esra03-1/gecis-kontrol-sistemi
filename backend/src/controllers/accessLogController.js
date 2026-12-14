@@ -1,3 +1,4 @@
+const { logWindow } = require("../utils/logWindow");
 const mongoose = require("mongoose");
 const AccessLog = require("../models/AccessLog");
 const User = require("../models/User");
@@ -134,35 +135,30 @@ const getAccessLogs = async (req, res) => {
       filter.accessMethod = accessMethod;
     }
 
-    if (resultType === "successful") {
-      filter.accessStatus = "granted";
-    } else if (resultType === "rejected") {
-      filter.accessStatus = "denied";
-      filter.user = { $ne: null };
-    } else if (resultType === "unauthorized") {
-      filter.accessStatus = "denied";
-      filter.user = null;
+    if (resultType) {
+      // Eski kayıtlarda resultType alanı olmayabilir.
+      const legacy = resultType === "successful"
+        ? { accessStatus: "granted" }
+        : { accessStatus: "denied", user: resultType === "unauthorized" ? null : { $ne: null } };
+      filter.$and = [{ $or: [{ resultType }, { resultType: { $exists: false }, ...legacy }] }];
     }
-
-    if (startDate || endDate) {
-      filter.accessTime = {};
-      if (startDate) filter.accessTime.$gte = new Date(`${startDate}T00:00:00.000Z`);
-      if (endDate) filter.accessTime.$lte = new Date(`${endDate}T23:59:59.999Z`);
-    }
+    filter.accessTime = await logWindow(startDate, endDate);
 
     if (doorName && !doorId) {
       const matchingDoors = await Door.find({
-        name: { $regex: escapeRegex(doorName.trim()), $options: "i" },
+        name: { $regex: "^" + escapeRegex(doorName.trim()) + "$", $options: "i" },
       }).select("_id");
       filter.door = { $in: matchingDoors.map((door) => door._id) };
     }
 
-    if (search) {
+    if (search?.trim()) {
       const query = escapeRegex(search.trim());
       const matchingUsers = await User.find({
         $or: [
-          { firstName: { $regex: query, $options: "i" } },
-          { lastName: { $regex: query, $options: "i" } },
+          { $expr: { $regexMatch: {
+            input: { $concat: ["$firstName", " ", "$lastName"] }, regex: query, options: "i",
+          } } },
+          ...(mongoose.isObjectIdOrHexString(search.trim()) ? [{ _id: search.trim() }] : []),
           { cardId: { $regex: query, $options: "i" } },
           { identityNo: { $regex: query, $options: "i" } },
         ],
@@ -206,7 +202,7 @@ const getAccessLogById = async (req, res) => {
       });
     }
 
-    const accessLog = await AccessLog.findById(id)
+    const accessLog = await AccessLog.findOne({ _id: id, accessTime: await logWindow() })
       .populate("user", "firstName lastName email role cardId identityNo apartmentNo")
       .populate("door", "name code doorType location allowedRoles status deviceCode");
 
@@ -242,7 +238,7 @@ const getAccessLogsByUser = async (req, res) => {
       });
     }
 
-    const accessLogs = await AccessLog.find({ user: userId })
+    const accessLogs = await AccessLog.find({ user: userId, accessTime: await logWindow() })
       .populate("user", "firstName lastName email role cardId identityNo apartmentNo")
       .populate("door", "name code doorType location allowedRoles status deviceCode")
       .sort({ accessTime: -1 });
@@ -273,7 +269,7 @@ const getAccessLogsByDoor = async (req, res) => {
       });
     }
 
-    const accessLogs = await AccessLog.find({ door: doorId })
+    const accessLogs = await AccessLog.find({ door: doorId, accessTime: await logWindow() })
       .populate("user", "firstName lastName email role cardId identityNo apartmentNo")
       .populate("door", "name code doorType location allowedRoles status deviceCode")
       .sort({ accessTime: -1 });

@@ -63,6 +63,7 @@ const STAT_CARDS = [
 const Dashboard = () => {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
+  const canManageFaces = hasPermission('Kullanıcı düzenleme') || hasPermission('Rolleri yönetme');
   const canViewLogs = hasPermission('Logları görüntüleme');
   const canViewDoors = hasPermission('Kapıları görüntüleme');
   const [summary, setSummary] = useState({ stats: {}, recentAccess: [], doors: [] });
@@ -235,8 +236,8 @@ const Dashboard = () => {
             ))}
           </div>
 
-          {(canViewDoors || canViewLogs) && <div className="space-y-2 px-5 pb-5 pt-2">
-            {canViewLogs && (
+          {(canViewDoors || canManageFaces) && <div className="space-y-2 px-5 pb-5 pt-2">
+            {canManageFaces && (
               <button
                 id="start-face-recognition-btn"
                 type="button"
@@ -244,7 +245,7 @@ const Dashboard = () => {
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
               >
                 <Icon name="scan-face" />
-                Yüz Tanıma Testi
+                Yüz Kaydı
               </button>
             )}
             {canViewDoors && (

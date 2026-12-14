@@ -48,6 +48,28 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener('gks:session-expired', handleExpiredSession);
   }, []);
 
+  useEffect(() => {
+    const auth = restoreAuth();
+    if (!user || !auth?.expiresAt) return undefined;
+    let timer;
+    const checkExpiry = () => {
+      clearTimeout(timer);
+      if (restoreAuth()?.token !== auth.token) {
+        setUser(null);
+        return;
+      }
+      const remaining = auth.expiresAt - Date.now();
+      if (remaining <= 0) logout();
+      else timer = setTimeout(checkExpiry, Math.min(remaining, 2147483647));
+    };
+    checkExpiry();
+    window.addEventListener('focus', checkExpiry);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('focus', checkExpiry);
+    };
+  }, [user]);
+
   const login = async (credentials) => {
     const auth = await loginRequest(credentials);
     setUser(auth.user);
@@ -67,6 +89,11 @@ export const AuthProvider = ({ children }) => {
       login,
       faceLogin,
       logout,
+      refreshUser: async () => {
+        const token = restoreAuth()?.token;
+        const currentUser = await getCurrentUser();
+        if (token && restoreAuth()?.token === token) setUser(currentUser);
+      },
       hasPermission: (permission) => Boolean(user?.permissions?.includes(permission)),
       hasAnyPermission: (permissions) => permissions.some((permission) => user?.permissions?.includes(permission)),
     }),

@@ -10,6 +10,8 @@ const systemSettingSchema = new mongoose.Schema(
     sessionTimeout: {
       type: Number,
       min: 5,
+      max: 43200,
+      validate: Number.isInteger,
       default: 30,
     },
     alarmNotifications: {
@@ -24,10 +26,16 @@ const systemSettingSchema = new mongoose.Schema(
     logRetentionDays: {
       type: Number,
       min: 30,
+      max: 36500,
+      validate: Number.isInteger,
       default: 180,
     },
   },
   { timestamps: true }
 );
+
+systemSettingSchema.statics.current = async function () {
+  return (await this.findOne({ key: "default" }).lean()) || new this().toObject();
+};
 
 module.exports = mongoose.model("SystemSetting", systemSettingSchema);

@@ -109,7 +109,7 @@ const getUserById = async (req, res) => {
       });
     }
 
-    const user = await User.findById(id);
+    const user = await User.findOne({ _id: id, isDeleted: { $ne: true } });
 
     if (!user) {
       return res.status(404).json({
@@ -143,8 +143,8 @@ const updateUser = async (req, res) => {
       });
     }
 
-    const updatedUser = await User.findByIdAndUpdate(id, req.body, {
-      new: true,
+    const updatedUser = await User.findOneAndUpdate({ _id: id, isDeleted: { $ne: true } }, req.body, {
+      returnDocument: "after",
       runValidators: true,
     });
 
@@ -189,10 +189,10 @@ const deleteUser = async (req, res) => {
       });
     }
 
-    const deletedUser = await User.findByIdAndUpdate(
-      id,
+    const deletedUser = await User.findOneAndUpdate(
+      { _id: id, isDeleted: { $ne: true } },
       { isActive: false, isDeleted: true },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!deletedUser) {

@@ -107,9 +107,9 @@ Yönetim paneline erişen hesapların durumunu ve rolünü görebilirsiniz. Yetk
 
 ### Sistem ayarları
 
-Oturum zaman aşımını dakika, kayıt saklama süresini gün olarak girebilirsiniz. Varsayılan kapı kilit modunu ve alarm bildirimlerini seçtikten sonra **Ayarları Kaydet** düğmesine basın.
+Oturum süresi yeni girişler için geçerlidir. Kayıtların panelde kaç gün gösterileceğini ayarlayabilirsiniz. Bu tercih veritabanındaki kayıtları silmez. Varsayılan kapı kilit modunu ve alarm bildirimlerini seçtikten sonra **Ayarları Kaydet** düğmesine basın.
 
-![Oturum süresi, kapı kilit modu, kayıt saklama süresi ve alarm bildirimleri](docs/sistem-ayarlari.png)
+![Oturum süresi, kapı kilit modu, kayıtları gösterme süresi ve alarm bildirimleri](docs/sistem-ayarlari.png)
 
 </details>
 
@@ -179,4 +179,15 @@ npm run lint --prefix frontend
 npm run build --prefix frontend
 ~~~
 
-API testleri veritabanı işlemlerini taklit eder. Canlı MongoDB bağlantısı veya kamera gerektirmez.
+Backend birim testleri harici veritabanı veya kamera gerektirmez.
+
+### Tarayıcı ve API testi
+
+Yukarıdaki derleme tamamlandıktan sonra Chrome yüklü bir bilgisayarda 5173 portunu boş bırakın. Aşağıdaki komutlar geçici bir MongoDB sunucusu ve örnek hesaplar kullanarak paneli sınar. Test, projedeki .env dosyasına veya mevcut veritabanına ihtiyaç duymaz.
+
+~~~powershell
+npm ci --prefix tests
+npm test --prefix tests
+~~~
+
+İlk çalıştırmada test aracı MongoDB sunucusunu indirir. Yerel bir kopya kullanmak için MONGOMS_SYSTEM_BINARY ortam değişkenine mongod dosyasının tam yolunu verin. Yüz kaydı ve eşleştirme işlemlerinde yapay sayısal örnekler kullanılır. Test kamera açmaz veya fiziksel bir kapıyı çalıştırmaz.
