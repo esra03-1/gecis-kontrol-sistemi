@@ -4,6 +4,10 @@
 
 Site sakinlerini, kapıları, geçiş kayıtlarını ve alarmları yönetmek için geliştirilen staj projesi. React 19 ve Vite ile hazırlanan arayüz, Express 5 API üzerinden MongoDB ile çalışır. Paneldeki sayfalar kullanıcının rolüne göre açılır.
 
+**[Canlı uygulamayı aç](https://gecis-kontrol-frontend.vercel.app/login)** · [API sağlık kontrolü](https://gecis-kontrol-backend.vercel.app/api/health)
+
+Panele giriş için yetkili bir hesap gerekir. Hesabınız yoksa aşağıdaki ekran görüntülerinden uygulamayı inceleyebilirsiniz.
+
 [Yerel kurulum](#yerel-kurulum) · [Kamera özellikleri](#kamera-özellikleri) · [Yönetim paneli API belgesi](docs/api.md)
 
 ## Ekran görüntüleri
