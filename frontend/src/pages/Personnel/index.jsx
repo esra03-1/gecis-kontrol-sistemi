@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { deleteUser, getUsers } from '../../services/userService.js';
 import { useAuth } from '../../hooks/useAuth.js';
-import { Icon } from '../../components/common';
+import { Icon, StatCard } from '../../components/common';
 
 /* ── SVG Icons ────────────────────────────────────────────────────── */
 const IconSearch = () => (
@@ -261,12 +261,12 @@ const SiteSakinleri = () => {
       )}
 
       {/* ── Page Actions ─────────────────────────────────────────── */}
-      {canAdd && <div className="flex justify-end mb-6">
+      {canAdd && <div className="page-actions mb-5"><h2>Sakin listesi</h2>
         <button
           id="add-resident-btn"
           type="button"
           onClick={() => navigate('/sakin-ekle')}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-purple-700 text-white text-sm font-semibold shadow-md shadow-blue-400/20 hover:shadow-blue-400/30 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white text-sm font-semibold shadow-md shadow-blue-400/20 hover:shadow-blue-400/30 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 self-start sm:self-auto"
         >
           <IconPlus />
           Yeni Sakin Ekle
@@ -274,44 +274,10 @@ const SiteSakinleri = () => {
       </div>}
 
       {/* ── Summary Cards ───────────────────────────────────────── */}
-      <div className="grid grid-cols-3 gap-3 mb-5">
-        {[
-          {
-            label: 'Toplam Sakin',
-            value: residents.length,
-            color: 'from-blue-500 to-blue-700',
-            bg: 'bg-blue-50',
-            border: 'border-blue-100',
-            text: 'text-blue-700',
-          },
-          {
-            label: 'Aktif',
-            value: activeCount,
-            color: 'from-emerald-500 to-teal-500',
-            bg: 'bg-emerald-50',
-            border: 'border-emerald-100',
-            text: 'text-emerald-700',
-          },
-          {
-            label: 'Pasif',
-            value: passiveCount,
-            color: 'from-slate-400 to-slate-500',
-            bg: 'bg-slate-50',
-            border: 'border-slate-200',
-            text: 'text-slate-600',
-          },
-        ].map((card) => (
-          <div
-            key={card.label}
-            className={`${card.bg} ${card.border} border rounded-2xl px-4 py-3 flex items-center gap-3`}
-          >
-            <div className={`flex-shrink-0 w-2.5 h-8 rounded-full bg-gradient-to-b ${card.color}`} aria-hidden="true" />
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{card.label}</p>
-              <p className={`text-xl font-bold ${card.text}`}>{card.value}</p>
-            </div>
-          </div>
-        ))}
+      <div className="metrics residents mb-5">
+        <StatCard title="Toplam Sakin" value={residents.length} icon={<Icon name="users" />} />
+        <StatCard title="Aktif" value={activeCount} tone="emerald" icon={<Icon name="check" />} />
+        <StatCard title="Pasif" value={passiveCount} tone="slate" icon={<Icon name="lock" />} />
       </div>
 
       {/* ── Toolbar: Search + Filter ─────────────────────────────── */}
@@ -346,7 +312,7 @@ const SiteSakinleri = () => {
         <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
           <span className="flex items-center gap-1 px-2 text-xs text-slate-400">
             <IconFilter />
-            <span className="hidden sm:inline">Durum:</span>
+            <span className="action-caption">Durum:</span>
           </span>
           {[
             { value: 'all', label: 'Tümü' },
@@ -376,7 +342,7 @@ const SiteSakinleri = () => {
 
         {/* Desktop Table */}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[920px]" aria-label="Site sakinleri listesi">
+          <table className="records w-full" aria-label="Site sakinleri listesi">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/80">
                 {['Ad Soyad', 'E-posta', 'Telefon', 'Rol', 'Kart ID', 'Daire', 'Kayıt Durumu', 'İşlemler'].map((col) => (
@@ -412,7 +378,7 @@ const SiteSakinleri = () => {
                     className="hover:bg-blue-50/40 transition-colors duration-150 group"
                   >
                     {/* Ad Soyad */}
-                    <td className="px-5 py-3.5">
+                    <td data-label="Ad Soyad" className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
                         <div
                           className={`flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br ${avatarColor(resident.id)} text-white text-xs font-bold shadow-sm`}
@@ -430,39 +396,39 @@ const SiteSakinleri = () => {
                     </td>
 
                     {/* E-posta */}
-                    <td className="px-5 py-3.5">
+                    <td data-label="E-posta" className="px-5 py-3.5">
                       <span className="text-sm text-slate-600">{resident.email}</span>
                     </td>
 
                     {/* Telefon */}
-                    <td className="px-5 py-3.5">
-                      <span className="text-sm text-slate-600">{resident.phone}</span>
+                    <td data-label="Telefon" className="px-5 py-3.5">
+                      <span className="text-sm text-slate-600">{resident.phone || '—'}</span>
                     </td>
 
                     {/* Rol */}
-                    <td className="px-5 py-3.5">
+                    <td data-label="Rol" className="px-5 py-3.5">
                       <span className="text-sm font-medium text-slate-600">{resident.roleLabel}</span>
                     </td>
 
                     {/* Kart ID */}
-                    <td className="px-5 py-3.5">
+                    <td data-label="Kart ID" className="px-5 py-3.5">
                       <span className="font-mono text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
                         {resident.cardId || 'Tanımlı değil'}
                       </span>
                     </td>
 
                     {/* Daire */}
-                    <td className="px-5 py-3.5">
+                    <td data-label="Daire" className="px-5 py-3.5">
                       <span className="text-sm text-slate-600">{resident.unit || 'Tanımlı değil'}</span>
                     </td>
 
                     {/* Durum */}
-                    <td className="px-5 py-3.5">
+                    <td data-label="Durum" className="px-5 py-3.5">
                       <StatusBadge status={resident.status} />
                     </td>
 
                     {/* İşlemler */}
-                    <td className="px-5 py-3.5">
+                    <td data-label="İşlemler" className="px-5 py-3.5">
                       <div className="flex items-center gap-2">
                         {canEdit && resident.status === 'active' && <button
                           id={`face-enrollment-btn-${resident.id}`}
@@ -472,7 +438,7 @@ const SiteSakinleri = () => {
                           aria-label={`${resident.fullName} için yüz kaydı oluştur`}
                         >
                           <Icon name="scan-face" />
-                          <span className="hidden sm:inline">Yüz Kaydı</span>
+                          <span className="action-caption">Yüz Kaydı</span>
                         </button>}
                         {canEdit && <button
                           id={`edit-btn-${resident.id}`}
@@ -482,7 +448,7 @@ const SiteSakinleri = () => {
                           aria-label={`${resident.fullName} düzenle`}
                         >
                           <IconEdit />
-                          <span className="hidden sm:inline">Düzenle</span>
+                          <span className="action-caption">Düzenle</span>
                         </button>}
                         {canDelete && <button
                           id={`delete-btn-${resident.id}`}
@@ -492,7 +458,7 @@ const SiteSakinleri = () => {
                           aria-label={`${resident.fullName} sil`}
                         >
                           <IconTrash />
-                          <span className="hidden sm:inline">Sil</span>
+                          <span className="action-caption">Sil</span>
                         </button>}
                         {!canEdit && !canDelete && <span className="text-xs text-slate-400">Görüntüleme</span>}
                       </div>
@@ -513,26 +479,6 @@ const SiteSakinleri = () => {
                 ? ` (toplam ${residents.length} kayıttan filtrelendi)`
                 : ''}
             </p>
-            {/* Placeholder pagination */}
-            <div className="flex items-center gap-1">
-              {[1, 2, 3].map((page) => (
-                <button
-                  key={page}
-                  id={`page-btn-${page}`}
-                  type="button"
-                  className={[
-                    'w-7 h-7 rounded-lg text-xs font-semibold transition-colors',
-                    page === 1
-                      ? 'bg-blue-600 text-white'
-                      : 'text-slate-500 hover:bg-slate-200',
-                  ].join(' ')}
-                  aria-label={`Sayfa ${page}`}
-                  aria-current={page === 1 ? 'page' : undefined}
-                >
-                  {page}
-                </button>
-              ))}
-            </div>
           </div>
         )}
       </div>

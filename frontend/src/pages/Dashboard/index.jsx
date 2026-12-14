@@ -1,8 +1,9 @@
+import Entrance from '../../components/common/Entrance.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getDashboardSummary } from '../../services/dashboardService.js';
 import { useAuth } from '../../hooks/useAuth.js';
-import { Icon } from '../../components/common';
+import { Icon, StatCard } from '../../components/common';
 
 const STAT_CARDS = [
   {
@@ -17,7 +18,7 @@ const STAT_CARDS = [
         <path d="M16 3.13a4 4 0 0 1 0 7.75" />
       </svg>
     ),
-    gradient: 'from-blue-500 to-blue-700',
+    tone: 'blue',
   },
   {
     id: 'active-doors',
@@ -30,7 +31,7 @@ const STAT_CARDS = [
         <path d="M15 12h.01" />
       </svg>
     ),
-    gradient: 'from-emerald-500 to-teal-600',
+    tone: 'emerald',
   },
   {
     id: 'today-access',
@@ -41,7 +42,7 @@ const STAT_CARDS = [
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
       </svg>
     ),
-    gradient: 'from-sky-500 to-blue-600',
+    tone: 'sky',
   },
   {
     id: 'alerts',
@@ -54,7 +55,7 @@ const STAT_CARDS = [
         <line x1="12" y1="17" x2="12.01" y2="17" />
       </svg>
     ),
-    gradient: 'from-rose-500 to-red-600',
+    tone: 'rose',
   },
 ];
 
@@ -113,42 +114,22 @@ const Dashboard = () => {
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-5 px-4 py-5 sm:px-6">
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 p-5 text-white sm:p-7" aria-label="Sistem özeti">
-        <div aria-live="polite">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-blue-200">Günlük özet · {updated.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}</p>
-          <h2 className="text-xl font-bold sm:text-2xl">{alerts ? alerts + ' açık alarm var' : 'Açık alarm yok'}</h2>
-          <p className="mt-1 text-sm text-blue-100">Son güncelleme {updated.toLocaleTimeString('tr-TR')}</p>
+      <section className="overview" aria-label="Sistem özeti">
+        <Entrance />
+        <div className="relative" aria-live="polite">
+          <p className="mb-2 text-sm font-medium text-teal-100">{updated.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}</p>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{alerts ? alerts + ' açık alarm var' : 'Açık alarm yok'}</h2>
+          <p className="mt-1 text-sm text-slate-200">Son güncelleme {updated.toLocaleTimeString('tr-TR')}</p>
           {error && <p role="alert" className="mt-2 text-amber-200">Veriler yenilenemedi. Son alınan kayıtlar gösteriliyor.</p>}
         </div>
-        <div className="flex flex-wrap gap-2">
-          {alerts > 0 && hasPermission('Alarmları görüntüleme') && <button className="rounded-xl bg-amber-300 px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-amber-200" onClick={() => navigate('/alarmlar')}>Alarmları incele</button>}
+        <div className="relative mt-4 flex flex-wrap gap-2">
+          {alerts > 0 && hasPermission('Alarmları görüntüleme') && <button className="rounded-xl bg-teal-200 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-teal-100" onClick={() => navigate('/alarmlar')}>Alarmları incele</button>}
           <button className="rounded-xl border border-white/40 px-4 py-3 text-sm font-semibold hover:bg-white/15" onClick={loadSummary} disabled={loading}>{loading ? 'Yenileniyor…' : 'Yenile'}</button>
         </div>
       </section>
-
-      {/* ── Stat Cards ─────────────────────────────────── */}
-      <section aria-label="Özet istatistikler">
-        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-          {statCards.map((card) => (
-            <article
-              key={card.id}
-              id={card.id}
-              className="bg-white rounded-2xl p-3 sm:p-5 shadow-sm border border-slate-100"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <p className="text-xs font-medium text-slate-500 mb-1">{card.title}</p>
-                  <p className="text-2xl font-bold text-slate-800 tracking-tight">{card.value}</p>
-                </div>
-                <div className={`hidden sm:flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br ${card.gradient} text-white shadow-md`}>
-                  {card.icon}
-                </div>
-              </div>
-
-              <p className="text-xs text-slate-500">{card.change}</p>
-            </article>
-          ))}
-        </div>
+      <section className="metrics" aria-label="Özet istatistikler">
+        {statCards.map(card => <StatCard key={card.id} id={card.id} title={card.title}
+          value={card.value} helper={card.change} icon={card.icon} tone={card.tone} />)}
       </section>
 
       {/* ── Bottom Grid ────────────────────────────────── */}
@@ -161,7 +142,7 @@ const Dashboard = () => {
         >
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
             <div>
-              <h2 className="text-sm font-semibold text-slate-800">Son Geçiş Kayıtları</h2>
+              <h2 className="text-base font-bold text-slate-800">Son Geçiş Kayıtları</h2>
               <p className="text-xs text-slate-400 mt-0.5">En son 6 hareket</p>
             </div>
             {canViewLogs && <button
@@ -201,14 +182,14 @@ const Dashboard = () => {
                 </div>
                 <div className="text-right flex-shrink-0">
                   <span className={[
-                    'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold',
+                    'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold',
                     entry.status === 'Başarılı'
                       ? 'bg-emerald-100 text-emerald-700'
                       : 'bg-rose-100 text-rose-700',
                   ].join(' ')}>
                     {entry.status === 'Başarılı' ? 'İzinli' : entry.status}
                   </span>
-                  <p className="text-[10px] text-slate-400 mt-0.5">{new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(entry.dateTime))}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">{new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(entry.dateTime))}</p>
                 </div>
               </div>
             ))}
@@ -221,8 +202,8 @@ const Dashboard = () => {
           aria-label="Kapı durumları"
         >
           <div className="px-5 py-4 border-b border-slate-100">
-            <h2 className="text-sm font-semibold text-slate-800">Kapı Durumları</h2>
-            <p className="text-xs text-slate-400 mt-0.5">İlk 6 kapı</p>
+            <h2 className="text-base font-bold text-slate-800">Kapı Durumları</h2>
+            <p className="text-xs text-slate-400 mt-0.5">Ada göre ilk 6 kapı</p>
           </div>
 
           <div className="px-5 py-3 space-y-2.5">
@@ -241,7 +222,7 @@ const Dashboard = () => {
                   <span className="text-xs text-slate-700 font-medium">{door.name}</span>
                 </div>
                 <span className={[
-                  'text-[10px] font-semibold px-2 py-0.5 rounded-full',
+                  'text-xs font-semibold px-2 py-0.5 rounded-full',
                   door.status === 'Aktif'
                     ? 'bg-emerald-100 text-emerald-700'
                     : door.status === 'Kilitli'

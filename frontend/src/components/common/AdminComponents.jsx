@@ -1,3 +1,5 @@
+import { useId, useState } from 'react';
+
 const baseButton =
   'inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-60';
 
@@ -176,32 +178,16 @@ export const PageHeader = ({ title, description, actions }) => (
   </div>
 );
 
-export const StatCard = ({ title, value, tone = 'blue', icon, helper }) => {
-  const tones = {
-    blue: 'from-blue-500 to-blue-700 text-blue-700 bg-blue-50 border-blue-100 dark:bg-blue-500/10 dark:text-blue-200 dark:border-blue-500/20',
-    emerald: 'from-emerald-500 to-teal-600 text-emerald-700 bg-emerald-50 border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-200 dark:border-emerald-500/20',
-    amber: 'from-amber-400 to-orange-500 text-amber-700 bg-amber-50 border-amber-100 dark:bg-amber-500/10 dark:text-amber-200 dark:border-amber-500/20',
-    rose: 'from-rose-500 to-red-600 text-rose-700 bg-rose-50 border-rose-100 dark:bg-rose-500/10 dark:text-rose-200 dark:border-rose-500/20',
-    sky: 'from-sky-500 to-blue-600 text-sky-700 bg-sky-50 border-sky-100 dark:bg-sky-500/10 dark:text-sky-200 dark:border-sky-500/20',
-    slate: 'from-slate-500 to-slate-700 text-slate-700 bg-slate-50 border-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-800',
-
-  };
-
-  return (
-    <article className={`rounded-2xl border p-4 shadow-sm ${tones[tone] ?? tones.blue}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">{title}</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight">{value}</p>
-          {helper && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{helper}</p>}
-        </div>
-        <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm ${tones[tone]?.split(' text-')[0] ?? 'from-blue-500 to-blue-700'}`}>
-          {icon}
-        </div>
-      </div>
-    </article>
-  );
-};
+export const StatCard = ({ id, title, value, tone = 'blue', icon, helper }) => (
+  <article id={id} className="metric" data-tone={tone}>
+    <div>
+      <p>{title}</p>
+      <strong>{value}</strong>
+      {helper && <small>{helper}</small>}
+    </div>
+    <span aria-hidden="true">{icon}</span>
+  </article>
+);
 
 const normalizeKey = (value) =>
   String(value || '')
@@ -289,6 +275,7 @@ export const SearchInput = ({ value, onChange, placeholder = 'Ara...', id = 'sea
       type="search"
       value={value}
       onChange={(event) => onChange(event.target.value)}
+      aria-label={placeholder}
       placeholder={placeholder}
       className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-9 text-sm text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-transparent focus:ring-2 focus:ring-blue-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
     />
@@ -305,14 +292,30 @@ export const SearchInput = ({ value, onChange, placeholder = 'Ara...', id = 'sea
   </div>
 );
 
+export const FilterPanel = ({ values, children }) => {
+  const [expanded, setExpanded] = useState(false);
+  const id = useId();
+  const count = values.filter(value => value && value !== 'all').length;
+  return (
+    <section aria-label="Arama ve filtreler" className="filter-panel" data-open={expanded}>
+      <button type="button" aria-controls={id} aria-expanded={expanded}
+        onClick={() => setExpanded(current => !current)} className="filter-toggle">
+        <Icon name="filter" /> {expanded ? 'Filtreleri gizle' : 'Filtreleri göster'}
+        {count > 0 && <span>({count})</span>}
+      </button>
+      <div id={id}>{children}</div>
+    </section>
+  );
+};
+
 export const FilterSelect = ({ label, value, onChange, options, id }) => (
-  <label className="flex min-w-[160px] flex-1 flex-col gap-1.5 sm:flex-none">
+  <label className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-none">
     <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">{label}</span>
     <select
       id={id}
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-600 shadow-sm outline-none transition focus:border-transparent focus:ring-2 focus:ring-blue-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+      className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-600 shadow-sm outline-none transition focus:border-transparent focus:ring-2 focus:ring-blue-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
     >
       {options.map((option) => (
         <option key={option.value} value={option.value}>
@@ -358,7 +361,7 @@ export const ApiFeedback = ({ loading = false, error = '', onRetry }) => {
 export const DataTable = ({ columns, rows, emptyMessage = 'Kayıt bulunamadı.' }) => (
   <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px]">
+      <table className="records w-full">
         <thead>
           <tr className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-800/80">
             {columns.map((column) => (
@@ -383,7 +386,7 @@ export const DataTable = ({ columns, rows, emptyMessage = 'Kayıt bulunamadı.' 
             rows.map((row) => (
               <tr key={row.id} className="transition-colors hover:bg-blue-50/40 dark:hover:bg-blue-500/10">
                 {columns.map((column) => (
-                  <td key={column.key} className="px-5 py-3.5 align-middle text-sm text-slate-600 dark:text-slate-300">
+                  <td data-label={column.header} key={column.key} className="px-5 py-3.5 align-middle text-sm text-slate-600 dark:text-slate-300">
                     {column.render ? column.render(row) : row[column.key]}
                   </td>
                 ))}

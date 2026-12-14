@@ -1,3 +1,4 @@
+import Entrance from '../../components/common/Entrance.jsx';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../../components/common';
@@ -256,14 +257,7 @@ const Login = () => {
       <main className="login-shell">
         <div className="login-brand" aria-hidden="true">
           <div className="flex items-center gap-3 text-lg font-bold"><Icon name="shield" className="h-8 w-8" /> GKS Panel</div>
-          <svg viewBox="0 0 420 285" fill="none" className="mx-auto my-5 w-full max-w-md">
-            <defs><linearGradient id="beam" x2="1" y2="1"><stop stopColor="#5eead4"/><stop offset="1" stopColor="#60a5fa"/></linearGradient></defs>
-            {[0,1,2,3,4,5].map(i => <path key={i} transform={`translate(0 ${i*12})`} d="M20 148 210 56 400 148 210 240Z" stroke="#93c5fd" opacity={0.4-i*.06}/>)}
-            <path d="m117 148 93-45 93 45-93 46Z" fill="#38bdf8" opacity=".16"/>
-            <path d="M210 21 282 46V102Q282 158 210 194Q138 158 138 102V46Z" fill="#112f57" stroke="url(#beam)" strokeWidth="3"/>
-            <path d="m180 102 20 20 42-46" stroke="url(#beam)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/>
-            <g fill="#67e8f9"><circle cx="20" cy="148" r="5"/><circle cx="400" cy="148" r="5"/><circle cx="210" cy="240" r="5"/></g>
-          </svg>
+          <Entrance />
           <p className="text-4xl font-bold tracking-tight">Geçiş Kontrol Sistemi</p>
           <p className="mt-3 max-w-sm leading-7 text-blue-100">Kapıları, geçiş kayıtlarını ve alarmları tek panelden yönetin.</p>
         </div>
@@ -271,7 +265,7 @@ const Login = () => {
           <div className="mb-5 flex items-center gap-2 font-bold text-blue-600 lg:hidden"><Icon name="shield" className="h-6 w-6"/> Geçiş Kontrol Sistemi</div>
           <div className="mb-6">
             <h1 id="login-title" className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Panele giriş</h1>
-            <p className="mt-2 text-sm text-slate-500">Giriş yönteminizi seçin.</p>
+            <p className="mt-2 text-sm text-slate-500">Devam etmek için giriş yönteminizi seçin.</p>
           </div>
 
           {/* error banner */}
@@ -366,7 +360,7 @@ const Login = () => {
                           <Icon name="scan-face" className="h-9 w-9" />
                         </div>
                         <p className="text-[13px] font-medium text-slate-500">
-                          {camStatus === 'denied' ? 'Kamera erişimi reddedildi' : 'Kamera bağlantısı bekleniyor'}
+                          {camStatus === 'denied' ? 'Kamera erişimi reddedildi' : 'Kamera kapalı'}
                         </p>
                       </>
                     )}
@@ -391,7 +385,7 @@ const Login = () => {
                       <Icon name="check" className="h-8 w-8 text-white" />
                     </div>
                     <p className="text-center text-sm font-semibold text-emerald-300">{scanResult?.message}</p>
-                    <p className="text-xs text-emerald-400/70">Dashboard'a yönlendiriliyor…</p>
+                    <p className="text-xs text-emerald-400/70">Panele yönlendiriliyorsunuz…</p>
                   </div>
                 )}
 

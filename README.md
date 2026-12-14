@@ -95,7 +95,7 @@ Alarmları öncelik, durum ve kapıya göre süzebilirsiniz. Bir alarmın ayrın
 
 ### Roller ve yetkiler
 
-Yetki tablosunda her sütun bir rolü, her satır bir işlemi gösterir. İşaretli kutulara bakarak hangi rollerin sakin ekleyebildiğini veya alarm çözebildiğini karşılaştırabilirsiniz.
+Yetki tablosunda her sütun bir rolü, her satır bir işlemi gösterir. Onay işaretlerine bakarak hangi rollerin sakin ekleyebildiğini veya alarm çözebildiğini karşılaştırabilirsiniz.
 
 ![Dört rolün görüntüleme ve yönetim izinlerini karşılaştıran yetki tablosu](docs/roller.png)
 
@@ -116,7 +116,7 @@ Oturum zaman aşımını dakika, kayıt saklama süresini gün olarak girebilirs
 <details>
 <summary><strong>Mobil görünüm ve koyu tema</strong></summary>
 
-Telefonda özet kartları iki sütuna yerleşir. Sol üstteki düğme menüyü açar. Sağ üstteki güneş simgesiyle açık temaya dönebilirsiniz.
+Telefonda özet kartları iki sütuna yerleşir. Sol üstteki düğme menüyü açar. Sağ üstteki güneş simgesiyle açık temaya dönebilirsiniz. Sakinler, kapılar ve geçiş kayıtları telefonda kartlar halinde görünür. **Filtreleri göster** düğmesiyle aramayı daraltabilirsiniz.
 
 <img src="docs/mobil.png" width="320" alt="Koyu temada mobil ana panel ve iki sütunlu özet kartları">
 

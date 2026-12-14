@@ -5,10 +5,10 @@ const LogTypeTabs = ({ activeTab, onChange }) => (
       ['activity', 'Sistem İşlem Kayıtları'],
     ].map(([value, label]) => (
       <button
-        key={value}
+        key={value} aria-pressed={activeTab === value}
         type="button"
         onClick={() => onChange(value)}
-        className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
+        className={`rounded-md px-2 py-2 text-xs sm:px-3 sm:text-sm font-semibold transition-colors ${
           activeTab === value
             ? 'bg-white text-blue-700 shadow-sm dark:bg-slate-900 dark:text-blue-300'
             : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'

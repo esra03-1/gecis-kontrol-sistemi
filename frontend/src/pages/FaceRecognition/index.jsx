@@ -248,7 +248,7 @@ const FaceRecognition = () => {
       }));
       setEnrollmentResult(enrollment);
     } catch (requestError) {
-      setSubmitError(requestError.message || "Backend API'ye bağlanılamadı.");
+      setSubmitError(requestError.message || "Sunucuya bağlanılamadı.");
     } finally {
       setSubmitting(false);
     }
@@ -294,7 +294,7 @@ const FaceRecognition = () => {
       <div className="flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-200">
         <Icon name="shield" className="mt-0.5 h-4 w-4 flex-shrink-0" />
         <p>
-          <span className="font-semibold">Tek kayıt ekranı:</span> Kullanıcıyı ve yüz kaydının nerede kullanılacağını seçin. Panel girişi ve fiziksel kapı yetkileri backend tarafında ayrı ayrı kontrol edilir.
+          <strong>Kayıt amacını ve kullanıcıyı seçin.</strong> Kapı geçişi ve panel girişi için ayrı yüz kayıtları gerekir.
         </p>
       </div>
 

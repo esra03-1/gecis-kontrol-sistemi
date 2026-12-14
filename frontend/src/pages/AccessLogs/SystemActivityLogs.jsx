@@ -4,6 +4,7 @@ import {
   ApiFeedback,
   DataTable,
   Field,
+  FilterPanel,
   FilterSelect,
   FormModal,
   Icon,
@@ -151,54 +152,56 @@ const SystemActivityLogs = ({ onTabChange }) => {
       <LogTypeTabs activeTab="activity" onChange={onTabChange} />
       <ApiFeedback loading={loading} error={error} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="metrics">
         <StatCard title="Bugünkü İşlem" value={stats.today} tone="sky" icon={<Icon name="settings" />} />
         <StatCard title="Başarılı" value={stats.successful} tone="emerald" icon={<Icon name="check" />} />
         <StatCard title="Başarısız" value={stats.failed} tone="rose" icon={<Icon name="x" />} />
         <StatCard title="Giriş Denemesi" value={stats.login} tone="blue" icon={<Icon name="lock" />} />
       </div>
 
-      <div className="rounded-lg border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-4">
-            <SearchInput
-              id="activity-search"
-              value={filters.search}
-              onChange={(value) => updateFilter('search', value)}
-              placeholder="Kullanıcı, e-posta veya işlem ara..."
-            />
+      <FilterPanel values={[filters.category, filters.status, filters.startDate, filters.endDate]}>
+        <div className="rounded-lg border border-slate-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="grid grid-cols-1 gap-3 xl:grid-cols-12 xl:items-end sm:grid-cols-2">
+            <div className="xl:col-span-4">
+              <SearchInput
+                id="activity-search"
+                value={filters.search}
+                onChange={(value) => updateFilter('search', value)}
+                placeholder="Kullanıcı veya işlem ara…"
+              />
+            </div>
+            <div className="xl:col-span-3">
+              <FilterSelect
+                label="İşlem türü"
+                value={filters.category}
+                onChange={(value) => updateFilter('category', value)}
+                options={categoryOptions}
+              />
+            </div>
+            <div className="xl:col-span-2">
+              <FilterSelect
+                label="Sonuç"
+                value={filters.status}
+                onChange={(value) => updateFilter('status', value)}
+                options={statusOptions}
+              />
+            </div>
+            <div className="xl:col-span-3">
+              <ActionButton className="w-full" onClick={clearFilters} icon={<Icon name="x" />}>
+                Temizle
+              </ActionButton>
+            </div>
           </div>
-          <div className="lg:col-span-3">
-            <FilterSelect
-              label="İşlem türü"
-              value={filters.category}
-              onChange={(value) => updateFilter('category', value)}
-              options={categoryOptions}
-            />
-          </div>
-          <div className="lg:col-span-2">
-            <FilterSelect
-              label="Sonuç"
-              value={filters.status}
-              onChange={(value) => updateFilter('status', value)}
-              options={statusOptions}
-            />
-          </div>
-          <div className="lg:col-span-3">
-            <ActionButton className="w-full" onClick={clearFilters} icon={<Icon name="x" />}>
-              Filtreleri Temizle
-            </ActionButton>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:max-w-xl">
+            <Field label="Başlangıç tarihi">
+              <input className={inputClass} type="date" value={filters.startDate} onChange={(event) => updateFilter('startDate', event.target.value)} />
+            </Field>
+            <Field label="Bitiş tarihi">
+              <input className={inputClass} type="date" value={filters.endDate} onChange={(event) => updateFilter('endDate', event.target.value)} />
+            </Field>
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:max-w-xl">
-          <Field label="Başlangıç tarihi">
-            <input className={inputClass} type="date" value={filters.startDate} onChange={(event) => updateFilter('startDate', event.target.value)} />
-          </Field>
-          <Field label="Bitiş tarihi">
-            <input className={inputClass} type="date" value={filters.endDate} onChange={(event) => updateFilter('endDate', event.target.value)} />
-          </Field>
-        </div>
-      </div>
+      </FilterPanel>
 
       <DataTable columns={columns} rows={logs} emptyMessage="Sistem işlem kaydı bulunamadı." />
 

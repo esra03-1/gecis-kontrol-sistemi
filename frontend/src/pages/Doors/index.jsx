@@ -5,6 +5,7 @@ import {
   ConfirmModal,
   DataTable,
   Field,
+  FilterPanel,
   FilterSelect,
   FormModal,
   Icon,
@@ -187,14 +188,14 @@ const Doors = () => {
       key: 'actions',
       header: 'İşlemler',
       render: (door) => (
-        <div className="flex min-w-[340px] flex-wrap gap-2">
-          {canEdit && <ActionButton variant="warning" icon={<Icon name="lock" />} onClick={() => handleStatus(door, 'Kilitli')}>
+        <div className="door-actions flex flex-wrap gap-2">
+          {canEdit && door.status !== 'Kilitli' && <ActionButton variant="warning" icon={<Icon name="lock" />} onClick={() => handleStatus(door, 'Kilitli')}>
             Acil Kilitle
           </ActionButton>}
-          {canEdit && <ActionButton variant="secondary" icon={<Icon name="wrench" />} onClick={() => handleStatus(door, 'Bakımda')}>
+          {canEdit && door.status !== 'Bakımda' && <ActionButton variant="secondary" icon={<Icon name="wrench" />} onClick={() => handleStatus(door, 'Bakımda')}>
             Bakım
           </ActionButton>}
-          {canEdit && <ActionButton variant="success" icon={<Icon name="check" />} onClick={() => handleStatus(door, 'Aktif')}>
+          {canEdit && door.status !== 'Aktif' && <ActionButton variant="success" icon={<Icon name="check" />} onClick={() => handleStatus(door, 'Aktif')}>
             Aktif Et
           </ActionButton>}
           {canEdit && <button
@@ -222,7 +223,7 @@ const Doors = () => {
   return (
     <div className="space-y-6 p-4 sm:p-6">
       {canAdd && (
-        <div className="flex justify-end">
+        <div className="page-actions"><h2>Geçiş noktaları</h2>
           <ActionButton variant="primary" icon={<Icon name="plus" />} onClick={openCreateModal}>
             Yeni Kapı / Turnike
           </ActionButton>
@@ -231,20 +232,22 @@ const Doors = () => {
 
       <ApiFeedback loading={loading} error={error} onRetry={loadDoors} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="metrics">
         <StatCard title="Toplam Kapı" value={stats.total} tone="blue" icon={<Icon name="shield" />} />
         <StatCard title="Aktif Kapı" value={stats.active} tone="emerald" icon={<Icon name="check" />} />
         <StatCard title="Kilitli Kapı" value={stats.locked} tone="amber" icon={<Icon name="lock" />} />
         <StatCard title="Bakımda" value={stats.maintenance} tone="rose" icon={<Icon name="wrench" />} />
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm lg:flex-row lg:items-end">
-        <div className="flex-1">
-          <SearchInput value={search} onChange={setSearch} placeholder="Kapı adı, konum, cihaz kodu veya grup ara..." />
+      <FilterPanel values={[statusFilter, typeFilter]}>
+        <div className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm lg:flex-row lg:items-end">
+          <div className="flex-1">
+            <SearchInput value={search} onChange={setSearch} placeholder="Kapı, konum veya cihaz ara…" />
+          </div>
+          <FilterSelect label="Durum" value={statusFilter} onChange={setStatusFilter} options={statusOptions} />
+          <FilterSelect label="Tip" value={typeFilter} onChange={setTypeFilter} options={typeOptions} />
         </div>
-        <FilterSelect label="Durum" value={statusFilter} onChange={setStatusFilter} options={statusOptions} />
-        <FilterSelect label="Tip" value={typeFilter} onChange={setTypeFilter} options={typeOptions} />
-      </div>
+      </FilterPanel>
 
       <DataTable columns={columns} rows={filteredDoors} emptyMessage="Kapı veya turnike bulunamadı." />
 

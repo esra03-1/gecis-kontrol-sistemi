@@ -3,6 +3,7 @@ import {
   ActionButton,
   ApiFeedback,
   EmptyState,
+  FilterPanel,
   FilterSelect,
   FormModal,
   Icon,
@@ -122,35 +123,37 @@ const Alarms = () => {
     <div className="space-y-6 p-4 sm:p-6">
       <ApiFeedback loading={loading} error={error} onRetry={loadAlarms} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="metrics">
         <StatCard title="Toplam Alarm" value={stats.total} tone="blue" icon={<Icon name="bell" />} />
         <StatCard title="Yeni Alarm" value={stats.new} tone="sky" icon={<Icon name="shield" />} />
         <StatCard title="Kritik Alarm" value={stats.critical} tone="rose" icon={<Icon name="lock" />} />
         <StatCard title="Çözülen" value={stats.solved} tone="emerald" icon={<Icon name="check" />} />
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm lg:flex-row lg:items-end">
-        <div className="flex-1">
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Alarm başlığı, tipi, kapı veya açıklama ara..."
+      <FilterPanel values={[priorityFilter, statusFilter, doorFilter]}>
+        <div className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm lg:flex-row lg:items-end">
+          <div className="flex-1">
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Alarm veya kapı ara…"
+            />
+          </div>
+          <FilterSelect
+            label="Öncelik"
+            value={priorityFilter}
+            onChange={setPriorityFilter}
+            options={priorityOptions}
           />
+          <FilterSelect
+            label="Durum"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={statusOptions}
+          />
+          <FilterSelect label="Kapı" value={doorFilter} onChange={setDoorFilter} options={doorOptions} />
         </div>
-        <FilterSelect
-          label="Öncelik"
-          value={priorityFilter}
-          onChange={setPriorityFilter}
-          options={priorityOptions}
-        />
-        <FilterSelect
-          label="Durum"
-          value={statusFilter}
-          onChange={setStatusFilter}
-          options={statusOptions}
-        />
-        <FilterSelect label="Kapı" value={doorFilter} onChange={setDoorFilter} options={doorOptions} />
-      </div>
+      </FilterPanel>
 
       <div className="space-y-3">
         {filteredAlarms.length === 0 ? (
@@ -166,6 +169,7 @@ const Alarms = () => {
             return (
               <article
                 key={alarm.id}
+                data-priority={alarm.priority}
                 className={[
                   'rounded-2xl border bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md',
                   isCritical ? 'border-rose-200 bg-rose-50/50' : isNew ? 'border-violet-200' : 'border-slate-100',
@@ -175,13 +179,8 @@ const Alarms = () => {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-base font-bold text-slate-800">{alarm.title}</h2>
-                      {isNew && (
-                        <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                          Yeni
-                        </span>
-                      )}
                     </div>
-                    <p className="mt-1 text-sm text-slate-500">{alarm.description}</p>
+                    {alarm.description !== alarm.title && <p className="mt-1 text-sm text-slate-500">{alarm.description}</p>}
                     <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-500">
                       <span>{alarm.doorName}</span>
                       <span aria-hidden="true">•</span>
@@ -189,7 +188,7 @@ const Alarms = () => {
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge value={alarm.type} />
                     <StatusBadge value={alarm.priority} />
                     <StatusBadge value={alarm.status} />
@@ -201,14 +200,14 @@ const Alarms = () => {
                         <>
                           <ActionButton
                             variant="secondary"
-                            disabled={isUpdating}
+                            disabled={isUpdating || alarm.status === 'İnceleniyor'}
                             onClick={() => handleStatus(alarm, 'İnceleniyor')}
                           >
                             İnceleniyor
                           </ActionButton>
                           <ActionButton
                             variant="success"
-                            disabled={isUpdating}
+                            disabled={isUpdating || alarm.status === 'Çözüldü'}
                             onClick={() => handleStatus(alarm, 'Çözüldü')}
                           >
                             Çözüldü

@@ -230,7 +230,7 @@ const Settings = () => {
         <select
           value={user.roleId}
           onChange={(event) => handleAssignRole(user.id, event.target.value)}
-          className="min-w-[180px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 outline-none focus:ring-2 focus:ring-blue-400"
+          className="max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 outline-none focus:ring-2 focus:ring-blue-400"
         >
           {roles.map((role) => (
             <option key={role.id} value={role.id}>
@@ -264,7 +264,7 @@ const Settings = () => {
   return (
     <div className="space-y-6 p-4 sm:p-6">
       {canManageRoles && activeTab === 'roles' && (
-        <div className="flex justify-end">
+        <div className="page-actions"><h2>Rol yönetimi</h2>
           <ActionButton variant="primary" icon={<Icon name="plus" />} onClick={openCreateModal}>
             Yeni Rol
           </ActionButton>
@@ -273,14 +273,14 @@ const Settings = () => {
 
       <ApiFeedback loading={loading} error={error} onRetry={loadSettings} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="metrics">
         <StatCard title="Rol Sayısı" value={roles.length} tone="blue" icon={<Icon name="shield" />} />
         <StatCard title="Panel Kullanıcısı" value={panelUsers.length} tone="sky" icon={<Icon name="users" />} />
         <StatCard title="Aktif Kullanıcı" value={panelUsers.filter((user) => user.status === 'Aktif').length} tone="emerald" icon={<Icon name="check" />} />
         <StatCard title="Tanımlı Yetki" value={permissions.length} tone="slate" icon={<Icon name="settings" />} />
       </div>
 
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-100 bg-white p-2 shadow-sm">
+      <div className="settings-tabs flex flex-wrap gap-2 rounded-2xl border border-slate-100 bg-white p-2 shadow-sm">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -301,8 +301,8 @@ const Settings = () => {
           <DataTable columns={roleColumns} rows={roles} emptyMessage="Rol bulunamadı." />
           <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
             <h2 className="text-base font-bold text-slate-800">Yetki Matrisi</h2>
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[860px]">
+            <div className="mt-4 overflow-x-auto" role="region" tabIndex={0} aria-label="Rol izinlerini yatay kaydırarak karşılaştırın">
+              <table className="permission-grid w-full min-w-[760px]">
                 <thead>
                   <tr className="border-b border-slate-100">
                     <th className="px-3 py-3 text-left text-xs font-semibold text-slate-400">Yetki</th>
@@ -317,13 +317,10 @@ const Settings = () => {
                       <td className="px-3 py-3 text-sm font-medium text-slate-600">{permission}</td>
                       {roles.map((role) => (
                         <td key={role.id} className="px-3 py-3">
-                          <input
-                            type="checkbox"
-                            checked={role.permissions.includes(permission)}
-                            readOnly
-                            className="h-4 w-4 accent-blue-600"
-                            aria-label={`${role.name} ${permission}`}
-                          />
+                          <span className={role.permissions.includes(permission) ? 'allowed' : 'unassigned'}>
+                            <span className="sr-only">{role.permissions.includes(permission) ? 'Yetkili' : 'Yetkisiz'}</span>
+                            {role.permissions.includes(permission) ? '✓' : '—'}
+                          </span>
                         </td>
                       ))}
                     </tr>
@@ -379,14 +376,14 @@ const Settings = () => {
                   type="button"
                   onClick={() => setSystemSettings((prev) => ({ ...prev, alarmNotifications: !prev.alarmNotifications }))}
                   className={[
-                    'relative h-7 w-12 rounded-full transition-colors',
+                    'relative h-7 w-12 shrink-0 rounded-full transition-colors',
                     systemSettings.alarmNotifications ? 'bg-blue-600' : 'bg-slate-300',
                   ].join(' ')}
-                  aria-pressed={systemSettings.alarmNotifications}
+                  aria-label="Alarm bildirimi" aria-pressed={systemSettings.alarmNotifications}
                 >
                   <span
                     className={[
-                      'absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-transform',
+                      'absolute left-0 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform',
                       systemSettings.alarmNotifications ? 'translate-x-6' : 'translate-x-1',
                     ].join(' ')}
                   />
