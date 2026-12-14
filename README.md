@@ -4,9 +4,123 @@
 
 Site sakinlerini, kapıları, geçiş kayıtlarını ve alarmları yönetmek için geliştirilen staj projesi. React 19 ve Vite ile hazırlanan arayüz, Express 5 API üzerinden MongoDB ile çalışır. Paneldeki sayfalar kullanıcının rolüne göre açılır.
 
-![Giriş ekranı](docs/giris.png)
+[Yerel kurulum](#yerel-kurulum) · [Kamera özellikleri](#kamera-özellikleri) · [Yönetim paneli API belgesi](docs/api.md)
 
-[Yönetim paneli API belgesi](docs/api.md)
+## Ekran görüntüleri
+
+Görsellerde örnek hesaplar ve geçiş kayıtları kullanıldı. Diğer ekranları incelemek için ana panelin altındaki başlıkları açabilirsiniz.
+
+### Ana panel
+
+Günlük özette kayıtlı sakin sayısını, aktif kapıları, gün içindeki geçişleri ve açık alarmları görebilirsiniz. Bu örnekte iki alarm açık. **Alarmları incele** düğmesiyle ilgili kayıtlara ulaşabilir, **Yenile** ile son durumu kontrol edebilirsiniz.
+
+![İki açık alarmı, son altı geçişi ve kapı durumlarını gösteren ana panel](docs/ana-panel.png)
+
+<details>
+<summary><strong>Panele giriş · Şifre ve yüz tanıma</strong></summary>
+
+### Şifreyle giriş
+
+E-posta adresiniz ve şifrenizle oturum açabilirsiniz. **Bu cihazda beni hatırla** seçeneğini yalnızca size ait cihazlarda kullanın.
+
+![E-posta, şifre ve oturumu hatırlama seçeneğini içeren giriş formu](docs/giris.png)
+
+### Yüzle giriş
+
+Panel hesabınız için yüz kaydı oluşturulduysa **Yüz tanıma** sekmesinden kamerayı açabilirsiniz. Görsel, kamera izni verilmeden önceki ekranı gösteriyor.
+
+![Kamerayı açma düğmesi ve görüntü önizleme alanı](docs/yuzle-giris.png)
+
+</details>
+
+<details>
+<summary><strong>Site sakinleri · Arama, filtreleme ve yeni kayıt</strong></summary>
+
+### Site sakinleri
+
+Bir sakini ad, kimlik numarası veya telefon numarasıyla arayabilirsiniz. **Aktif** ve **Pasif** filtreleriyle listeyi daraltabilir, ilgili satırdan kişinin bilgilerini düzenleyebilirsiniz.
+
+![Sekiz örnek sakin, daire bilgileri ve kayıt durumları](docs/site-sakinleri.png)
+
+### Yeni sakin ekleme
+
+**Yeni Sakin Ekle** formunda kimlik ve iletişim bilgilerini girin. Rol, kart ve daire bilgilerini kontrol edip kayıt durumunu seçtikten sonra **Kaydet** düğmesine basın.
+
+![Yeni sakinin kişisel bilgileri, rolü, kartı ve dairesi için kayıt formu](docs/sakin-ekle.png)
+
+</details>
+
+<details>
+<summary><strong>Kapılar, turnikeler ve yüz kaydı</strong></summary>
+
+### Kapı ve turnikeler
+
+Geçiş noktalarını türüne veya durumuna göre filtreleyebilirsiniz. Örneğin **Bakımda** filtresi, bu listede yalnızca Bahçe Kapısı’nı gösterir.
+
+![Beş aktif geçiş noktası ve bakımda olan Bahçe Kapısı](docs/kapilar.png)
+
+### Yüz kaydı
+
+Önce kaydın fiziksel kapı geçişinde mi yoksa yönetim paneline girişte mi kullanılacağını seçin. Ardından kullanıcıyı seçip kamerayı açın. Kayıt ilerlemesini sağdaki bölümden takip edebilirsiniz.
+
+![Kamera kapalıyken yüz kaydının kullanım amacı, kullanıcı seçimi ve kayıt ilerlemesi](docs/yuz-tanima.png)
+
+</details>
+
+<details>
+<summary><strong>Geçiş kayıtları, sistem işlemleri ve alarmlar</strong></summary>
+
+### Geçiş kayıtları
+
+Kapı, sonuç, geçiş yöntemi ve tarih aralığına göre arama yapabilirsiniz. Örnekte sekiz denemenin altısı başarılı, ikisi reddedilmiş. İlgili satırdan geçişin ayrıntılarını açabilirsiniz.
+
+![Geçiş zamanı, kapı, yöntem ve sonuç bilgileriyle filtrelenebilir kayıt listesi](docs/gecis-kayitlari.png)
+
+### Sistem işlem kayıtları
+
+Panelde kimin, hangi işlemi, ne zaman yaptığını inceleyebilirsiniz. Örneğin işlem türünü **Oturum**, sonucu **Başarısız** seçerek başarısız giriş denemelerini bulabilirsiniz.
+
+![Kullanıcı, işlem türü, tarih ve sonuç filtreleriyle oturum kayıtları](docs/sistem-islemleri.png)
+
+### Alarmlar
+
+Alarmları öncelik, durum ve kapıya göre süzebilirsiniz. Bir alarmın ayrıntılarını açıp incelemeye alabilir veya sorun giderildiğinde çözüldü olarak işaretleyebilirsiniz.
+
+![Yeni, incelenen ve çözülen üç örnek alarm](docs/alarmlar.png)
+
+</details>
+
+<details>
+<summary><strong>Roller, panel kullanıcıları ve sistem ayarları</strong></summary>
+
+### Roller ve yetkiler
+
+Yetki tablosunda her sütun bir rolü, her satır bir işlemi gösterir. İşaretli kutulara bakarak hangi rollerin sakin ekleyebildiğini veya alarm çözebildiğini karşılaştırabilirsiniz.
+
+![Dört rolün görüntüleme ve yönetim izinlerini karşılaştıran yetki tablosu](docs/roller.png)
+
+### Panel kullanıcıları
+
+Yönetim paneline erişen hesapların durumunu ve rolünü görebilirsiniz. Yetkiniz varsa ilgili satırdan kullanıcının rolünü değiştirebilir veya şifresini yenileyebilirsiniz.
+
+![Panel hesaplarının durumları, rol seçimi ve şifre yenileme seçenekleri](docs/panel-kullanicilari.png)
+
+### Sistem ayarları
+
+Oturum zaman aşımını dakika, kayıt saklama süresini gün olarak girebilirsiniz. Varsayılan kapı kilit modunu ve alarm bildirimlerini seçtikten sonra **Ayarları Kaydet** düğmesine basın.
+
+![Oturum süresi, kapı kilit modu, kayıt saklama süresi ve alarm bildirimleri](docs/sistem-ayarlari.png)
+
+</details>
+
+<details>
+<summary><strong>Mobil görünüm ve koyu tema</strong></summary>
+
+Telefonda özet kartları iki sütuna yerleşir. Sol üstteki düğme menüyü açar. Sağ üstteki güneş simgesiyle açık temaya dönebilirsiniz.
+
+<img src="docs/mobil.png" width="320" alt="Koyu temada mobil ana panel ve iki sütunlu özet kartları">
+
+</details>
 
 ## Yerel kurulum
 
